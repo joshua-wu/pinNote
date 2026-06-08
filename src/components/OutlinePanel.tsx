@@ -4,7 +4,6 @@ import { useAppStore } from "../stores/appStore";
 interface HeadingItem {
   level: number;
   text: string;
-  id: string;
 }
 
 function parseHeadings(content: string): HeadingItem[] {
@@ -14,13 +13,7 @@ function parseHeadings(content: string): HeadingItem[] {
   for (const line of lines) {
     const match = line.match(/^(#{1,6})\s+(.+)$/);
     if (match) {
-      const level = match[1].length;
-      const text = match[2].trim();
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, "")
-        .replace(/\s+/g, "-");
-      headings.push({ level, text, id });
+      headings.push({ level: match[1].length, text: match[2].trim() });
     }
   }
 
@@ -55,7 +48,7 @@ export function OutlinePanel() {
         ) : (
           <ul className="space-y-0.5">
             {headings.map((h, i) => (
-              <li key={`${h.id}-${i}`}>
+              <li key={`${h.level}-${h.text}-${i}`}>
                 <button
                   onClick={() => scrollToHeading(h.text, h.level)}
                   className="w-full text-left text-sm py-1 px-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors truncate"
