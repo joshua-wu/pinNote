@@ -1,7 +1,7 @@
 mod commands;
 mod config;
 
-use commands::{file, window};
+use commands::{file, wal, window};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -14,6 +14,9 @@ pub fn run() {
             window::load_window_state,
             window::save_window_state,
             window::load_app_config,
+            wal::wal_append,
+            wal::wal_recover,
+            wal::wal_clear,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
