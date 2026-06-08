@@ -1,0 +1,64 @@
+import { useAppStore } from "../stores/appStore";
+
+export function Titlebar() {
+  const isPinned = useAppStore((s) => s.isPinned);
+  const isOutlineOpen = useAppStore((s) => s.isOutlineOpen);
+  const isDirty = useAppStore((s) => s.isDirty);
+  const fileName = useAppStore((s) => s.fileName);
+  const togglePin = useAppStore((s) => s.togglePin);
+  const toggleOutline = useAppStore((s) => s.toggleOutline);
+
+  return (
+    <div
+      className="h-10 flex items-center justify-between px-2 border-b border-gray-200 dark:border-gray-700 select-none bg-gray-50 dark:bg-gray-800"
+      data-tauri-drag-region
+    >
+      <div className="flex items-center gap-2">
+        <button
+          aria-label="Toggle pin"
+          onClick={togglePin}
+          className="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+        >
+          {isPinned ? (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+            >
+              <path d="M4.146.146A.5.5 0 0 1 4.5 0h7a.5.5 0 0 1 .5.5c0 .68-.342 1.174-.646 1.479-.126.125-.25.224-.354.298v4.431l.078.048c.203.127.476.314.751.555C12.36 7.775 13 8.527 13 9.5a.5.5 0 0 1-.5.5h-4v4.5a.5.5 0 0 1-1 0V10h-4A.5.5 0 0 1 3 9.5c0-.973.64-1.725 1.17-2.189A5.921 5.921 0 0 1 5 6.708V2.277a2.77 2.77 0 0 1-.354-.298C4.342 1.674 4 1.179 4 .5a.5.5 0 0 1 .146-.354z" />
+            </svg>
+          ) : (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            >
+              <path d="M4.146.146A.5.5 0 0 1 4.5 0h7a.5.5 0 0 1 .5.5c0 .68-.342 1.174-.646 1.479-.126.125-.25.224-.354.298v4.431l.078.048c.203.127.476.314.751.555C12.36 7.775 13 8.527 13 9.5a.5.5 0 0 1-.5.5h-4v4.5a.5.5 0 0 1-1 0V10h-4A.5.5 0 0 1 3 9.5c0-.973.64-1.725 1.17-2.189A5.921 5.921 0 0 1 5 6.708V2.277a2.77 2.77 0 0 1-.354-.298C4.342 1.674 4 1.179 4 .5a.5.5 0 0 1 .146-.354z" />
+            </svg>
+          )}
+        </button>
+        <span className="text-sm font-medium" data-tauri-drag-region>
+          {isDirty ? "● " : ""}
+          {fileName}
+        </span>
+      </div>
+      <button
+        aria-label="Toggle outline"
+        onClick={toggleOutline}
+        className={`w-7 h-7 flex items-center justify-center rounded transition-colors ${
+          isOutlineOpen
+            ? "bg-gray-300 dark:bg-gray-600"
+            : "hover:bg-gray-200 dark:hover:bg-gray-600"
+        }`}
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M2 3h12v1H2V3zm0 4h8v1H2V7zm0 4h10v1H2v-1zm11-4h2v1h-2V7zm0 4h2v1h-2v-1z" />
+        </svg>
+      </button>
+    </div>
+  );
+}
