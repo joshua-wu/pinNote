@@ -24,13 +24,13 @@ pub fn set_always_on_top(app: AppHandle, pinned: bool) -> Result<(), String> {
 
     let mut cfg = config::load_config();
     cfg.is_pinned = Some(pinned);
-    config::save_config(&cfg);
+    config::save_config(&cfg)?;
     Ok(())
 }
 
 #[command]
 pub fn load_window_state() -> Result<Option<WindowState>, String> {
-    let path = config::config_dir().join("window-state.json");
+    let path = config::config_dir()?.join("window-state.json");
     match fs::read_to_string(&path) {
         Ok(contents) => {
             let state: WindowState =
@@ -43,7 +43,7 @@ pub fn load_window_state() -> Result<Option<WindowState>, String> {
 
 #[command]
 pub fn save_window_state(state: WindowState) -> Result<(), String> {
-    let dir = config::ensure_config_dir();
+    let dir = config::ensure_config_dir()?;
     let path = dir.join("window-state.json");
     let json =
         serde_json::to_string_pretty(&state).map_err(|e| format!("Serialize error: {}", e))?;

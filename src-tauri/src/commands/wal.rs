@@ -4,19 +4,19 @@ use tauri::command;
 
 use crate::config;
 
-fn wal_dir() -> std::path::PathBuf {
-    let dir = config::config_dir().join("wal");
-    fs::create_dir_all(&dir).expect("Could not create WAL directory");
-    dir
+fn wal_dir() -> Result<std::path::PathBuf, String> {
+    let dir = config::config_dir()?.join("wal");
+    fs::create_dir_all(&dir).map_err(|e| format!("Could not create WAL directory: {}", e))?;
+    Ok(dir)
 }
 
-fn wal_path() -> std::path::PathBuf {
-    wal_dir().join("current.wal")
+fn wal_path() -> Result<std::path::PathBuf, String> {
+    Ok(wal_dir()?.join("current.wal"))
 }
 
 #[command]
 pub fn wal_append(content: String, timestamp: f64) -> Result<(), String> {
-    let path = wal_path();
+    let path = wal_path()?;
     let entry = serde_json::json!({
         "content": content,
         "timestamp": timestamp,
@@ -47,7 +47,7 @@ pub struct WalRecovery {
 
 #[command]
 pub fn wal_recover() -> Result<WalRecovery, String> {
-    let path = wal_path();
+    let path = wal_path()?;
     match fs::read_to_string(&path) {
         Ok(data) => {
             let mut latest_content: Option<String> = None;
@@ -89,7 +89,7 @@ pub fn wal_recover() -> Result<WalRecovery, String> {
 
 #[command]
 pub fn wal_clear() -> Result<(), String> {
-    let path = wal_path();
+    let path = wal_path()?;
     if path.exists() {
         fs::remove_file(&path).map_err(|e| format!("Failed to clear WAL: {}", e))?;
     }

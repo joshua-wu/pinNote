@@ -1,4 +1,5 @@
 import { useAppStore } from "../stores/appStore";
+import { setAlwaysOnTop } from "../lib/tauriCommands";
 
 export function Titlebar() {
   const isPinned = useAppStore((s) => s.isPinned);
@@ -8,6 +9,12 @@ export function Titlebar() {
   const togglePin = useAppStore((s) => s.togglePin);
   const toggleOutline = useAppStore((s) => s.toggleOutline);
 
+  const handleTogglePin = () => {
+    const willBePinned = !isPinned;
+    togglePin();
+    setAlwaysOnTop(willBePinned).catch(() => {});
+  };
+
   return (
     <div
       className="h-10 flex items-center justify-between px-2 border-b border-gray-200 dark:border-gray-700 select-none bg-gray-50 dark:bg-gray-800"
@@ -16,7 +23,7 @@ export function Titlebar() {
       <div className="flex items-center gap-2">
         <button
           aria-label="Toggle pin"
-          onClick={togglePin}
+          onClick={handleTogglePin}
           className="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           {isPinned ? (

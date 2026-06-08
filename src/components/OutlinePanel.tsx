@@ -31,10 +31,14 @@ export function OutlinePanel() {
   const content = useAppStore((s) => s.content);
   const headings = useMemo(() => parseHeadings(content), [content]);
 
-  const scrollToHeading = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollToHeading = (text: string, level: number) => {
+    const tag = `h${level}`;
+    const elements = document.querySelectorAll(`.ProseMirror ${tag}`);
+    for (const el of elements) {
+      if (el.textContent?.trim() === text) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
     }
   };
 
@@ -53,7 +57,7 @@ export function OutlinePanel() {
             {headings.map((h, i) => (
               <li key={`${h.id}-${i}`}>
                 <button
-                  onClick={() => scrollToHeading(h.id)}
+                  onClick={() => scrollToHeading(h.text, h.level)}
                   className="w-full text-left text-sm py-1 px-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors truncate"
                   style={{ paddingLeft: `${(h.level - 1) * 0.75 + 0.25}rem` }}
                   title={h.text}

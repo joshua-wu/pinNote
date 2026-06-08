@@ -67,8 +67,8 @@ export function useAutoSave() {
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current);
     }
-    const filePath = useAppStore.getState().filePath;
     saveTimerRef.current = setTimeout(() => {
+      const filePath = useAppStore.getState().filePath;
       persistToFile(content, filePath);
     }, SAVE_DEBOUNCE_MS);
   }, [persistToFile]);

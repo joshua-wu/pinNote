@@ -42,7 +42,10 @@ export function SearchBar({ editor }: SearchBarProps) {
     const { state } = editor;
     const { from, to } = state.selection;
     const selectedText = state.doc.textBetween(from, to);
-    if (selectedText.toLowerCase() === query.toLowerCase()) {
+    const matches = caseSensitive
+      ? selectedText === query
+      : selectedText.toLowerCase() === query.toLowerCase();
+    if (matches) {
       editor
         .chain()
         .focus()
@@ -50,18 +53,35 @@ export function SearchBar({ editor }: SearchBarProps) {
         .insertContent(replacement)
         .run();
     }
-  }, [editor, query, replacement]);
+  }, [editor, query, replacement, caseSensitive]);
 
   const handleReplaceAll = useCallback(() => {
     if (!editor || !query) return;
-    const content = editor.getHTML();
+    const text = editor.getText();
     const flags = caseSensitive ? "g" : "gi";
-    const regex = new RegExp(
-      query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-      flags,
-    );
-    const newContent = content.replace(regex, replacement);
-    editor.commands.setContent(newContent);
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, flags);
+    if (!regex.test(text)) return;
+
+    const { doc, tr } = editor.state;
+    const replacements: { from: number; to: number }[] = [];
+    doc.descendants((node, pos) => {
+      if (!node.isText || !node.text) return;
+      let match;
+      const nodeRegex = new RegExp(escaped, flags);
+      while ((match = nodeRegex.exec(node.text)) !== null) {
+        replacements.push({
+          from: pos + match.index,
+          to: pos + match.index + match[0].length,
+        });
+      }
+    });
+
+    for (let i = replacements.length - 1; i >= 0; i--) {
+      const { from, to } = replacements[i];
+      tr.replaceWith(from, to, editor.state.schema.text(replacement));
+    }
+    editor.view.dispatch(tr);
   }, [editor, query, replacement, caseSensitive]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -20,6 +20,7 @@ interface EditorProps {
 
 export function Editor({ onEditorReady }: EditorProps) {
   const setContent = useAppStore((s) => s.setContent);
+  const isInternalUpdate = useRef(false);
 
   const editor = useEditor({
     extensions: [
@@ -41,6 +42,7 @@ export function Editor({ onEditorReady }: EditorProps) {
     ],
     content: "",
     onUpdate: ({ editor }) => {
+      isInternalUpdate.current = true;
       const markdown = editor.storage.markdown.getMarkdown();
       setContent(markdown);
     },
@@ -56,6 +58,20 @@ export function Editor({ onEditorReady }: EditorProps) {
       onEditorReady(editor);
     }
   }, [editor, onEditorReady]);
+
+  useEffect(() => {
+    if (!editor) return;
+    const unsub = useAppStore.subscribe((state, prev) => {
+      if (state.content !== prev.content) {
+        if (isInternalUpdate.current) {
+          isInternalUpdate.current = false;
+          return;
+        }
+        editor.commands.setContent(state.content);
+      }
+    });
+    return unsub;
+  }, [editor]);
 
   return (
     <div className="flex-1 overflow-y-auto">

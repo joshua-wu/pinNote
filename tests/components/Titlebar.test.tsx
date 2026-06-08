@@ -5,6 +5,10 @@ import { Titlebar } from "../../src/components/Titlebar";
 const mockTogglePin = vi.fn();
 const mockToggleOutline = vi.fn();
 
+vi.mock("../../src/lib/tauriCommands", () => ({
+  setAlwaysOnTop: vi.fn(() => Promise.resolve()),
+}));
+
 vi.mock("../../src/stores/appStore", () => ({
   useAppStore: (selector: any) => {
     const state = {
