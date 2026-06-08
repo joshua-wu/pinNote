@@ -2,11 +2,138 @@ mod commands;
 mod config;
 
 use commands::{file, wal, window};
+use tauri::menu::{Menu, MenuItem, Submenu};
+use tauri::{Emitter, Manager};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &Submenu::with_items(
+                        app,
+                        "pinNote",
+                        true,
+                        &[
+                            &MenuItem::with_id(app, "about", "About pinNote", true, None::<&str>)?,
+                            &MenuItem::with_id(app, "quit", "Quit", true, Some("CmdOrCtrl+Q"))?,
+                        ],
+                    )?,
+                    &Submenu::with_items(
+                        app,
+                        "File",
+                        true,
+                        &[
+                            &MenuItem::with_id(app, "new", "New", true, Some("CmdOrCtrl+N"))?,
+                            &MenuItem::with_id(app, "open", "Open", true, Some("CmdOrCtrl+O"))?,
+                            &MenuItem::with_id(app, "save", "Save", true, Some("CmdOrCtrl+S"))?,
+                            &MenuItem::with_id(
+                                app,
+                                "save_as",
+                                "Save As…",
+                                true,
+                                Some("CmdOrCtrl+Shift+S"),
+                            )?,
+                        ],
+                    )?,
+                    &Submenu::with_items(
+                        app,
+                        "Edit",
+                        true,
+                        &[
+                            &MenuItem::with_id(app, "undo", "Undo", true, Some("CmdOrCtrl+Z"))?,
+                            &MenuItem::with_id(
+                                app,
+                                "redo",
+                                "Redo",
+                                true,
+                                Some("CmdOrCtrl+Shift+Z"),
+                            )?,
+                            &MenuItem::with_id(app, "cut", "Cut", true, Some("CmdOrCtrl+X"))?,
+                            &MenuItem::with_id(app, "copy", "Copy", true, Some("CmdOrCtrl+C"))?,
+                            &MenuItem::with_id(app, "paste", "Paste", true, Some("CmdOrCtrl+V"))?,
+                            &MenuItem::with_id(app, "find", "Find", true, Some("CmdOrCtrl+F"))?,
+                            &MenuItem::with_id(
+                                app,
+                                "replace",
+                                "Find and Replace",
+                                true,
+                                Some("CmdOrCtrl+Shift+F"),
+                            )?,
+                        ],
+                    )?,
+                    &Submenu::with_items(
+                        app,
+                        "Format",
+                        true,
+                        &[
+                            &MenuItem::with_id(app, "bold", "Bold", true, Some("CmdOrCtrl+B"))?,
+                            &MenuItem::with_id(
+                                app,
+                                "italic",
+                                "Italic",
+                                true,
+                                Some("CmdOrCtrl+I"),
+                            )?,
+                            &MenuItem::with_id(app, "code", "Code", true, Some("CmdOrCtrl+E"))?,
+                            &MenuItem::with_id(
+                                app,
+                                "strikethrough",
+                                "Strikethrough",
+                                true,
+                                Some("CmdOrCtrl+Shift+X"),
+                            )?,
+                        ],
+                    )?,
+                    &Submenu::with_items(
+                        app,
+                        "View",
+                        true,
+                        &[
+                            &MenuItem::with_id(
+                                app,
+                                "always_on_top",
+                                "Always on Top",
+                                true,
+                                Some("CmdOrCtrl+Shift+T"),
+                            )?,
+                            &MenuItem::with_id(
+                                app,
+                                "outline",
+                                "Outline",
+                                true,
+                                Some("CmdOrCtrl+Shift+O"),
+                            )?,
+                            &MenuItem::with_id(
+                                app,
+                                "word_count",
+                                "Word Count",
+                                true,
+                                Some("CmdOrCtrl+Shift+W"),
+                            )?,
+                            &MenuItem::with_id(
+                                app,
+                                "toggle_theme",
+                                "Toggle Theme",
+                                true,
+                                Some("CmdOrCtrl+Shift+D"),
+                            )?,
+                        ],
+                    )?,
+                ],
+            )?;
+
+            app.set_menu(menu)?;
+            Ok(())
+        })
+        .on_menu_event(|app, event| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.emit("menu-event", event.id.0.as_str());
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             file::read_file,
             file::save_file,
