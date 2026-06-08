@@ -4,3 +4,4 @@
 |---|------|---------|
 | [1](1-pinnote-v1-initial-implementation.md) | 2026-06-08 | pinNote v1: Tauri v2 + React + TipTap WYSIWYG note-taking app with always-on-top, three-layer crash recovery, outline panel, search/replace, macOS menu, and theme system |
 | [2](2-bugfix-architect-review.md) | 2026-06-09 | Fix 8 correctness bugs from architect review: editor sync, pin button, outline nav, replaceAll, case sensitivity, auto-save closure, Rust panics, empty replacement |
+| [3](3-fix-markdown-input-rules.md) | 2026-06-09 | Fix markdown InputRules: replace incompatible tiptap-markdown v0.9.0 with marked+turndown at I/O boundaries so `## `, `* `, `> ` shortcuts work correctly |
