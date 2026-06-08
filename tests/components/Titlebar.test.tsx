@@ -5,9 +5,9 @@ import { Titlebar } from "../../src/components/Titlebar";
 const mockTogglePin = vi.fn();
 const mockToggleOutline = vi.fn();
 
-const mockSetAlwaysOnTop = vi.fn(() => Promise.resolve());
+const mockSetAlwaysOnTop = vi.fn((_pinned: boolean) => Promise.resolve());
 vi.mock("../../src/lib/tauriCommands", () => ({
-  setAlwaysOnTop: (...args: any[]) => mockSetAlwaysOnTop(...args),
+  setAlwaysOnTop: (pinned: boolean) => mockSetAlwaysOnTop(pinned),
 }));
 
 vi.mock("../../src/stores/appStore", () => ({

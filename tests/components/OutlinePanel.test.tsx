@@ -5,7 +5,7 @@ import { OutlinePanel } from "../../src/components/OutlinePanel";
 vi.mock("../../src/stores/appStore", () => ({
   useAppStore: (selector: any) => {
     const state = {
-      content: "# Title\n\n## Section 1\n\n### Sub\n\n## Section 2",
+      content: "<h1>Title</h1><h2>Section 1</h2><h3>Sub</h3><h2>Section 2</h2>",
     };
     return selector(state);
   },

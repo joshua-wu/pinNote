@@ -1,13 +1,17 @@
 import { useMemo, useEffect } from "react";
 import { useAppStore } from "../stores/appStore";
 
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
 export function WordCount() {
   const content = useAppStore((s) => s.content);
   const isVisible = useAppStore((s) => s.isWordCountVisible);
   const toggleWordCount = useAppStore((s) => s.toggleWordCount);
 
   const stats = useMemo(() => {
-    const text = content.trim();
+    const text = stripHtml(content);
     const words = text ? text.split(/\s+/).length : 0;
     const chars = text.length;
     const readingTime = Math.max(1, Math.ceil(words / 200));

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useAppStore } from "../stores/appStore";
 import { walAppend, walRecover, walClear, saveFile } from "../lib/tauriCommands";
+import { htmlToMarkdown, markdownToHtml } from "../lib/markdown";
 
 const LS_KEY = "pinnote:content";
 const SAVE_DEBOUNCE_MS = 3000;
@@ -41,11 +42,12 @@ export function useAutoSave() {
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedRef = useRef<string>("");
 
-  const persistToFile = useCallback(async (content: string, filePath: string | null) => {
+  const persistToFile = useCallback(async (htmlContent: string, filePath: string | null) => {
     if (!filePath) return;
     try {
-      await saveFile(filePath, content);
-      lastSavedRef.current = content;
+      const markdown = htmlToMarkdown(htmlContent);
+      await saveFile(filePath, markdown);
+      lastSavedRef.current = htmlContent;
       useAppStore.getState().markClean();
       await walClear().catch(() => {});
       lsClear();
@@ -54,14 +56,15 @@ export function useAutoSave() {
     }
   }, []);
 
-  const handleContentChange = useCallback((content: string) => {
+  const handleContentChange = useCallback((htmlContent: string) => {
     const now = Date.now();
 
-    // L1: localStorage (sync, ~1ms)
-    lsWrite(content);
+    // L1: localStorage — store markdown for crash recovery
+    const markdown = htmlToMarkdown(htmlContent);
+    lsWrite(markdown);
 
-    // L2: WAL via Tauri IPC (~5-20ms)
-    walAppend(content, now).catch(() => {});
+    // L2: WAL via Tauri IPC
+    walAppend(markdown, now).catch(() => {});
 
     // L3: Debounced file save (3s)
     if (saveTimerRef.current) {
@@ -69,7 +72,7 @@ export function useAutoSave() {
     }
     saveTimerRef.current = setTimeout(() => {
       const filePath = useAppStore.getState().filePath;
-      persistToFile(content, filePath);
+      persistToFile(htmlContent, filePath);
     }, SAVE_DEBOUNCE_MS);
   }, [persistToFile]);
 
@@ -114,14 +117,14 @@ export async function recoverContent(): Promise<{
 
   if (walEntry && lsEntry) {
     if (walEntry.timestamp >= lsEntry.timestamp) {
-      return { content: walEntry.content, source: "wal" };
+      return { content: markdownToHtml(walEntry.content), source: "wal" };
     }
-    return { content: lsEntry.content, source: "localStorage" };
+    return { content: markdownToHtml(lsEntry.content), source: "localStorage" };
   }
 
   if (walEntry) {
-    return { content: walEntry.content, source: "wal" };
+    return { content: markdownToHtml(walEntry.content), source: "wal" };
   }
 
-  return { content: lsEntry!.content, source: "localStorage" };
+  return { content: markdownToHtml(lsEntry!.content), source: "localStorage" };
 }

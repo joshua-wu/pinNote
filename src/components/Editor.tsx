@@ -7,7 +7,6 @@ import TaskItem from "@tiptap/extension-task-item";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
-import { Markdown } from "tiptap-markdown";
 import { common, createLowlight } from "lowlight";
 import { useAppStore } from "../stores/appStore";
 import "../styles/editor.css";
@@ -38,13 +37,11 @@ export function Editor({ onEditorReady }: EditorProps) {
       }),
       Image,
       CodeBlockLowlight.configure({ lowlight }),
-      Markdown,
     ],
     content: "",
     onUpdate: ({ editor }) => {
       isInternalUpdate.current = true;
-      const markdown = editor.storage.markdown.getMarkdown();
-      setContent(markdown);
+      setContent(editor.getHTML());
     },
     editorProps: {
       attributes: {

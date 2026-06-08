@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { useAppStore } from "../stores/appStore";
 import { readFile, saveFile, walClear } from "../lib/tauriCommands";
+import { markdownToHtml, htmlToMarkdown } from "../lib/markdown";
 
 export function useFileOperations() {
   const handleSaveAs = useCallback(async () => {
@@ -13,7 +14,8 @@ export function useFileOperations() {
     });
     if (selected) {
       const { content } = useAppStore.getState();
-      await saveFile(selected, content);
+      const markdown = htmlToMarkdown(content);
+      await saveFile(selected, markdown);
       useAppStore.getState().setFilePath(selected);
       useAppStore.getState().markClean();
       await walClear().catch(() => {});
@@ -23,7 +25,8 @@ export function useFileOperations() {
   const handleSave = useCallback(async () => {
     const { filePath, content } = useAppStore.getState();
     if (filePath) {
-      await saveFile(filePath, content);
+      const markdown = htmlToMarkdown(content);
+      await saveFile(filePath, markdown);
       useAppStore.getState().markClean();
       await walClear().catch(() => {});
     } else {
@@ -35,7 +38,7 @@ export function useFileOperations() {
     const { isDirty } = useAppStore.getState();
     if (isDirty) {
       const shouldSave = window.confirm(
-        "You have unsaved changes. Save before creating a new file?"
+        "You have unsaved changes. Save before creating a new file?",
       );
       if (shouldSave) {
         await handleSave();
@@ -55,9 +58,10 @@ export function useFileOperations() {
     });
     if (selected) {
       const path = typeof selected === "string" ? selected : selected;
-      const content = await readFile(path as string);
+      const markdown = await readFile(path as string);
+      const html = markdownToHtml(markdown);
       useAppStore.getState().setFilePath(path as string);
-      useAppStore.getState().setContent(content);
+      useAppStore.getState().setContent(html);
       useAppStore.getState().markClean();
     }
   }, []);

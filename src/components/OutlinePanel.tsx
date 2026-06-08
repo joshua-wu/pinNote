@@ -6,17 +6,17 @@ interface HeadingItem {
   text: string;
 }
 
-function parseHeadings(content: string): HeadingItem[] {
+function parseHeadings(html: string): HeadingItem[] {
   const headings: HeadingItem[] = [];
-  const lines = content.split("\n");
-
-  for (const line of lines) {
-    const match = line.match(/^(#{1,6})\s+(.+)$/);
-    if (match) {
-      headings.push({ level: match[1].length, text: match[2].trim() });
+  const regex = /<h([1-6])[^>]*>(.*?)<\/h[1-6]>/gi;
+  let match;
+  while ((match = regex.exec(html)) !== null) {
+    const level = parseInt(match[1], 10);
+    const text = match[2].replace(/<[^>]+>/g, "").trim();
+    if (text) {
+      headings.push({ level, text });
     }
   }
-
   return headings;
 }
 

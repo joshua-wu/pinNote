@@ -25,10 +25,11 @@
     "@tiptap/react": "latest",
     "@tiptap/starter-kit": "latest",
     "lowlight": "latest",
+    "marked": "^18.0.5",
     "react": "latest",
     "react-dom": "latest",
     "tiptap-markdown": "latest",
-    "turndown": "latest",
+    "turndown": "^7.2.4",
     "zustand": "latest"
   },
   "devDependencies": {
@@ -39,7 +40,7 @@
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "@types/turndown": "latest",
+    "@types/turndown": "^5.0.6",
     "@vitejs/plugin-react": "latest",
     "jsdom": "latest",
     "tailwindcss": "latest",
