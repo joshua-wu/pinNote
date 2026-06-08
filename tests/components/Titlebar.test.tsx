@@ -5,8 +5,9 @@ import { Titlebar } from "../../src/components/Titlebar";
 const mockTogglePin = vi.fn();
 const mockToggleOutline = vi.fn();
 
+const mockSetAlwaysOnTop = vi.fn(() => Promise.resolve());
 vi.mock("../../src/lib/tauriCommands", () => ({
-  setAlwaysOnTop: vi.fn(() => Promise.resolve()),
+  setAlwaysOnTop: (...args: any[]) => mockSetAlwaysOnTop(...args),
 }));
 
 vi.mock("../../src/stores/appStore", () => ({
@@ -33,11 +34,12 @@ describe("Titlebar", () => {
     expect(screen.getByText("Untitled")).toBeInTheDocument();
   });
 
-  it("calls togglePin when pin button is clicked", () => {
+  it("calls togglePin and setAlwaysOnTop when pin button is clicked", () => {
     render(<Titlebar />);
     const pinButton = screen.getByLabelText("Toggle pin");
     fireEvent.click(pinButton);
     expect(mockTogglePin).toHaveBeenCalledOnce();
+    expect(mockSetAlwaysOnTop).toHaveBeenCalledWith(true);
   });
 
   it("calls toggleOutline when outline button is clicked", () => {

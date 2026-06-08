@@ -79,7 +79,11 @@ export function SearchBar({ editor }: SearchBarProps) {
 
     for (let i = replacements.length - 1; i >= 0; i--) {
       const { from, to } = replacements[i];
-      tr.replaceWith(from, to, editor.state.schema.text(replacement));
+      if (replacement) {
+        tr.replaceWith(from, to, editor.state.schema.text(replacement));
+      } else {
+        tr.delete(from, to);
+      }
     }
     editor.view.dispatch(tr);
   }, [editor, query, replacement, caseSensitive]);
