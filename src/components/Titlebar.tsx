@@ -22,7 +22,7 @@ export function Titlebar() {
 
   return (
     <div
-      className="h-10 flex items-center justify-between px-2 border-b border-gray-200 dark:border-gray-700 select-none bg-gray-50 dark:bg-gray-800"
+      className="h-10 flex items-center justify-between px-2 border-b border-gray-200 dark:border-[var(--bt-border)] select-none bg-gray-50 dark:bg-[var(--bt-bg-secondary)]"
       data-tauri-drag-region
     >
       <div className="flex items-center gap-1">
@@ -48,7 +48,7 @@ export function Titlebar() {
         <button
           aria-label="Toggle pin"
           onClick={handleTogglePin}
-          className="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors mr-1"
+          className="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-200 dark:hover:bg-[var(--bt-interactive-hover)] transition-colors mr-1"
         >
           {isPinned ? (
             <svg
@@ -82,8 +82,8 @@ export function Titlebar() {
         onClick={toggleOutline}
         className={`w-7 h-7 flex items-center justify-center rounded transition-colors ${
           isOutlineOpen
-            ? "bg-gray-300 dark:bg-gray-600"
-            : "hover:bg-gray-200 dark:hover:bg-gray-600"
+            ? "bg-gray-300 dark:bg-[var(--bt-interactive-hover)]"
+            : "hover:bg-gray-200 dark:hover:bg-[var(--bt-interactive-hover)]"
         }`}
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">

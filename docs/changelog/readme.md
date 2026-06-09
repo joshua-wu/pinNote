@@ -6,3 +6,5 @@
 | [2](2-bugfix-architect-review.md) | 2026-06-09 | Fix 8 correctness bugs from architect review: editor sync, pin button, outline nav, replaceAll, case sensitivity, auto-save closure, Rust panics, empty replacement |
 | [3](3-fix-markdown-input-rules.md) | 2026-06-09 | Fix markdown InputRules: replace incompatible tiptap-markdown v0.9.0 with marked+turndown at I/O boundaries so `## `, `* `, `> ` shortcuts work correctly |
 | [4](4-add-comprehensive-tests.md) | 2026-06-09 | Add 76 new tests (28→104 total): markdown conversion, store interactions, keyboard shortcuts, WordCount HTML stripping accuracy |
+| [5](5-fix-ux-issues.md) | 2026-06-09 | Fix UX: markdown styling (Tailwind preflight override), window drag permission, traffic light close button, Cmd+Q quit handler |
+| [6](6-blue-topaz-theme-and-icon.md) | 2026-06-09 | Add Blue Topaz dark theme (colored headings, Obsidian palette) and custom pin/thumbtack app icon |

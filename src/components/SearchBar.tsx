@@ -98,7 +98,7 @@ export function SearchBar({ editor }: SearchBarProps) {
 
   return (
     <div
-      className="absolute top-0 right-0 z-50 m-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg p-2 flex flex-col gap-2 min-w-72"
+      className="absolute top-0 right-0 z-50 m-2 bg-white dark:bg-[var(--bt-bg-tertiary)] border border-gray-300 dark:border-[var(--bt-border)] rounded-lg shadow-lg p-2 flex flex-col gap-2 min-w-72"
       onKeyDown={handleKeyDown}
     >
       <div className="flex items-center gap-2">
@@ -108,11 +108,11 @@ export function SearchBar({ editor }: SearchBarProps) {
           placeholder="Search..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="flex-1 px-2 py-1 text-sm bg-gray-100 dark:bg-gray-700 rounded border-none outline-none"
+          className="flex-1 px-2 py-1 text-sm bg-gray-100 dark:bg-[var(--bt-interactive)] rounded border-none outline-none"
         />
         <button
           onClick={() => setCaseSensitive(!caseSensitive)}
-          className={`text-xs px-1.5 py-0.5 rounded ${caseSensitive ? "bg-blue-500 text-white" : "bg-gray-200 dark:bg-gray-600"}`}
+          className={`text-xs px-1.5 py-0.5 rounded ${caseSensitive ? "bg-blue-500 text-white" : "bg-gray-200 dark:bg-[var(--bt-interactive-hover)]"}`}
           title="Case sensitive"
         >
           Aa
@@ -133,17 +133,17 @@ export function SearchBar({ editor }: SearchBarProps) {
             placeholder="Replace..."
             value={replacement}
             onChange={(e) => setReplacement(e.target.value)}
-            className="flex-1 px-2 py-1 text-sm bg-gray-100 dark:bg-gray-700 rounded border-none outline-none"
+            className="flex-1 px-2 py-1 text-sm bg-gray-100 dark:bg-[var(--bt-interactive)] rounded border-none outline-none"
           />
           <button
             onClick={handleReplace}
-            className="text-xs px-2 py-0.5 rounded bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500"
+            className="text-xs px-2 py-0.5 rounded bg-gray-200 dark:bg-[var(--bt-interactive)] hover:bg-gray-300 dark:hover:bg-[var(--bt-interactive-hover)]"
           >
             Replace
           </button>
           <button
             onClick={handleReplaceAll}
-            className="text-xs px-2 py-0.5 rounded bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500"
+            className="text-xs px-2 py-0.5 rounded bg-gray-200 dark:bg-[var(--bt-interactive)] hover:bg-gray-300 dark:hover:bg-[var(--bt-interactive-hover)]"
           >
             All
           </button>

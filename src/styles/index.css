@@ -1,3 +1,27 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Blue Topaz Dark Theme Variables */
+.dark {
+  --bt-bg-primary: #202020;
+  --bt-bg-secondary: #151515;
+  --bt-bg-tertiary: #2b2b2b;
+  --bt-text-normal: #bdbdbd;
+  --bt-text-muted: #8a8a8a;
+  --bt-accent: hsl(208, 64%, 49%);
+  --bt-interactive: #2b2b2b;
+  --bt-interactive-hover: #373737;
+  --bt-border: #4a4a4a;
+  --bt-code-bg: #111111e0;
+  --bt-code-text: #d58000;
+  --bt-h1: hsl(78, 62%, 47%);
+  --bt-h2: hsl(118, 42%, 49%);
+  --bt-h3: hsl(180, 53%, 48%);
+  --bt-h4: hsl(216, 69%, 68%);
+  --bt-h5: hsl(258, 79%, 77%);
+  --bt-h6: hsl(290, 85%, 81%);
+  --bt-link: hsl(208, 64%, 60%);
+  --bt-blockquote-border: #4a4a4a;
+  --bt-blockquote-text: #8a8a8a;
+}

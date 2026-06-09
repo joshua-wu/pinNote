@@ -29,7 +29,7 @@ export function WordCount() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg px-3 py-2 text-xs text-gray-600 dark:text-gray-300 flex gap-3">
+    <div className="fixed bottom-4 right-4 z-50 bg-white dark:bg-[var(--bt-bg-tertiary)] border border-gray-300 dark:border-[var(--bt-border)] rounded-lg shadow-lg px-3 py-2 text-xs text-gray-600 dark:text-[var(--bt-text-normal)] flex gap-3">
       <span>{stats.words} words</span>
       <span>{stats.chars} chars</span>
       <span>~{stats.readingTime} min read</span>

@@ -36,13 +36,13 @@ export function OutlinePanel() {
   };
 
   return (
-    <div className="w-56 border-l border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 overflow-y-auto flex-shrink-0 transition-all duration-200">
+    <div className="w-56 border-l border-gray-200 dark:border-[var(--bt-border)] bg-gray-50 dark:bg-[var(--bt-bg-secondary)] overflow-y-auto flex-shrink-0 transition-all duration-200">
       <div className="p-3">
-        <h3 className="text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-2">
+        <h3 className="text-xs font-semibold uppercase text-gray-500 dark:text-[var(--bt-text-muted)] mb-2">
           Outline
         </h3>
         {headings.length === 0 ? (
-          <p className="text-xs text-gray-400 dark:text-gray-500">
+          <p className="text-xs text-gray-400 dark:text-[var(--bt-text-muted)]">
             No headings found
           </p>
         ) : (
@@ -51,7 +51,7 @@ export function OutlinePanel() {
               <li key={`${h.level}-${h.text}-${i}`}>
                 <button
                   onClick={() => scrollToHeading(h.text, h.level)}
-                  className="w-full text-left text-sm py-1 px-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors truncate"
+                  className="w-full text-left text-sm py-1 px-1 rounded hover:bg-gray-200 dark:hover:bg-[var(--bt-interactive-hover)] transition-colors truncate"
                   style={{ paddingLeft: `${(h.level - 1) * 0.75 + 0.25}rem` }}
                   title={h.text}
                 >

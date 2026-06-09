@@ -103,7 +103,7 @@ function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div className="h-screen w-screen flex flex-col bg-white dark:bg-[var(--bt-bg-primary)] text-gray-900 dark:text-[var(--bt-text-normal)]">
       <Titlebar />
       <div className="flex flex-1 overflow-hidden relative">
         <div className="flex-1 overflow-hidden flex flex-col relative">

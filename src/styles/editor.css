@@ -15,6 +15,10 @@
   height: 0;
 }
 
+.dark .tiptap p.is-editor-empty:first-child::before {
+  color: var(--bt-text-muted);
+}
+
 /* Headings */
 .tiptap h1 {
   font-size: 2em;
@@ -51,6 +55,14 @@
   line-height: 1.4;
   margin: 0.5rem 0 0.25rem;
 }
+
+/* Blue Topaz colored headings in dark mode */
+.dark .tiptap h1 { color: var(--bt-h1); }
+.dark .tiptap h2 { color: var(--bt-h2); }
+.dark .tiptap h3 { color: var(--bt-h3); }
+.dark .tiptap h4 { color: var(--bt-h4); }
+.dark .tiptap h5 { color: var(--bt-h5); }
+.dark .tiptap h6 { color: var(--bt-h6); }
 
 /* Paragraphs */
 .tiptap p {
@@ -91,6 +103,10 @@
   overflow-x: auto;
 }
 
+.dark .tiptap pre {
+  background: var(--bt-code-bg);
+}
+
 .tiptap code {
   background: rgba(0, 0, 0, 0.06);
   border-radius: 0.25rem;
@@ -99,7 +115,8 @@
 }
 
 .dark .tiptap code {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--bt-code-text);
 }
 
 /* Blockquote */
@@ -111,8 +128,8 @@
 }
 
 .dark .tiptap blockquote {
-  border-left-color: #4b5563;
-  color: #9ca3af;
+  border-left-color: var(--bt-blockquote-border);
+  color: var(--bt-blockquote-text);
 }
 
 /* Horizontal rule */
@@ -123,7 +140,7 @@
 }
 
 .dark .tiptap hr {
-  border-top-color: #4b5563;
+  border-top-color: var(--bt-border);
 }
 
 /* Task list */
@@ -156,7 +173,7 @@
 }
 
 .dark .tiptap a {
-  color: #60a5fa;
+  color: var(--bt-link);
 }
 
 /* Strong / em */
