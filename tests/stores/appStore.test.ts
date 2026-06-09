@@ -13,7 +13,7 @@ describe("appStore", () => {
     expect(state.isDirty).toBe(false);
     expect(state.isPinned).toBe(false);
     expect(state.isOutlineOpen).toBe(false);
-    expect(state.theme).toBe("system");
+    expect(state.theme).toBe("dark");
     expect(state.content).toBe("");
   });
 

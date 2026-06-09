@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import type { Editor as TipTapEditor } from "@tiptap/react";
+import { EditorView } from "@codemirror/view";
 import { listen } from "@tauri-apps/api/event";
 import { Titlebar } from "./components/Titlebar";
 import { Editor } from "./components/Editor";
@@ -22,7 +22,7 @@ import {
 function App() {
   useTheme();
   useAutoSave();
-  const [editor, setEditor] = useState<TipTapEditor | null>(null);
+  const [editorView, setEditorView] = useState<EditorView | null>(null);
   const isOutlineOpen = useAppStore((s) => s.isOutlineOpen);
   const opacity = useAppStore((s) => s.opacity);
 
@@ -168,8 +168,8 @@ function App() {
     };
   }, [handleNew, handleOpen, handleSave, handleSaveAs]);
 
-  const onEditorReady = useCallback((ed: TipTapEditor) => {
-    setEditor(ed);
+  const onViewReady = useCallback((view: EditorView) => {
+    setEditorView(view);
   }, []);
 
   return (
@@ -180,8 +180,8 @@ function App() {
       <Titlebar />
       <div className="flex flex-1 overflow-hidden relative">
         <div className="flex-1 overflow-hidden flex flex-col relative">
-          <SearchBar editor={editor} />
-          <Editor onEditorReady={onEditorReady} />
+          <SearchBar editorView={editorView} />
+          <Editor onViewReady={onViewReady} />
         </div>
         {isOutlineOpen && <OutlinePanel />}
       </div>

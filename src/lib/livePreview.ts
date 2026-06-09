@@ -1,0 +1,248 @@
+import {
+  ViewPlugin,
+  ViewUpdate,
+  Decoration,
+  DecorationSet,
+  EditorView,
+  WidgetType,
+} from "@codemirror/view";
+import { Range, RangeSet } from "@codemirror/state";
+
+class BulletWidget extends WidgetType {
+  toDOM() {
+    const span = document.createElement("span");
+    span.className = "cm-bullet-widget";
+    span.textContent = "•";
+    return span;
+  }
+}
+
+class CheckboxWidget extends WidgetType {
+  constructor(private checked: boolean) {
+    super();
+  }
+  toDOM() {
+    const span = document.createElement("span");
+    span.className = `cm-checkbox-widget ${this.checked ? "cm-checkbox-checked" : ""}`;
+    span.textContent = this.checked ? "☑" : "☐";
+    return span;
+  }
+}
+
+function buildDecorations(view: EditorView): DecorationSet {
+  const decorations: Range<Decoration>[] = [];
+  const cursorLine = view.state.doc.lineAt(view.state.selection.main.head).number;
+
+  for (const { from, to } of view.visibleRanges) {
+    for (let pos = from; pos <= to; ) {
+      const line = view.state.doc.lineAt(pos);
+      const lineNum = line.number;
+      const text = line.text;
+
+      if (lineNum !== cursorLine) {
+        decorateNonCursorLine(text, line.from, decorations);
+      }
+
+      pos = line.to + 1;
+    }
+  }
+
+  return RangeSet.of(decorations, true);
+}
+
+function decorateNonCursorLine(
+  text: string,
+  lineFrom: number,
+  decorations: Range<Decoration>[]
+) {
+  // Headings: hide `# ` prefix
+  const headingMatch = text.match(/^(#{1,6})\s/);
+  if (headingMatch) {
+    const level = headingMatch[1].length;
+    decorations.push(
+      Decoration.replace({}).range(lineFrom, lineFrom + headingMatch[0].length)
+    );
+    decorations.push(
+      Decoration.mark({ class: `cm-rendered-h${level}` }).range(
+        lineFrom + headingMatch[0].length,
+        lineFrom + text.length
+      )
+    );
+    return;
+  }
+
+  // Checkbox: `- [x] ` or `- [ ] `
+  const checkboxMatch = text.match(/^(\s*)-\s\[([ x])\]\s/);
+  if (checkboxMatch) {
+    const checked = checkboxMatch[2] === "x";
+    const markerEnd = lineFrom + checkboxMatch[0].length;
+    decorations.push(
+      Decoration.replace({ widget: new CheckboxWidget(checked) }).range(
+        lineFrom + (checkboxMatch[1]?.length || 0),
+        markerEnd
+      )
+    );
+    return;
+  }
+
+  // Unordered list: `- ` or `* `
+  const listMatch = text.match(/^(\s*)[-*]\s/);
+  if (listMatch) {
+    const indent = listMatch[1]?.length || 0;
+    decorations.push(
+      Decoration.replace({ widget: new BulletWidget() }).range(
+        lineFrom + indent,
+        lineFrom + indent + 2
+      )
+    );
+  }
+
+  // Blockquote: hide `> ` prefix
+  const quoteMatch = text.match(/^>\s/);
+  if (quoteMatch) {
+    decorations.push(
+      Decoration.replace({}).range(lineFrom, lineFrom + 2)
+    );
+    decorations.push(
+      Decoration.mark({ class: "cm-rendered-blockquote" }).range(
+        lineFrom + 2,
+        lineFrom + text.length
+      )
+    );
+    return;
+  }
+
+  // Inline formatting (process on non-heading, non-quote lines too)
+  decorateInline(text, lineFrom, decorations);
+}
+
+function decorateInline(
+  text: string,
+  lineFrom: number,
+  decorations: Range<Decoration>[]
+) {
+  // Bold: **text**
+  const boldRegex = /\*\*(.+?)\*\*/g;
+  let match;
+  while ((match = boldRegex.exec(text)) !== null) {
+    const start = lineFrom + match.index;
+    // Hide opening **
+    decorations.push(Decoration.replace({}).range(start, start + 2));
+    // Mark content as bold
+    decorations.push(
+      Decoration.mark({ class: "cm-rendered-bold" }).range(
+        start + 2,
+        start + 2 + match[1].length
+      )
+    );
+    // Hide closing **
+    decorations.push(
+      Decoration.replace({}).range(
+        start + 2 + match[1].length,
+        start + 2 + match[1].length + 2
+      )
+    );
+  }
+
+  // Italic: *text* (but not **)
+  const italicRegex = /(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g;
+  while ((match = italicRegex.exec(text)) !== null) {
+    const start = lineFrom + match.index;
+    decorations.push(Decoration.replace({}).range(start, start + 1));
+    decorations.push(
+      Decoration.mark({ class: "cm-rendered-italic" }).range(
+        start + 1,
+        start + 1 + match[1].length
+      )
+    );
+    decorations.push(
+      Decoration.replace({}).range(
+        start + 1 + match[1].length,
+        start + 1 + match[1].length + 1
+      )
+    );
+  }
+
+  // Strikethrough: ~~text~~
+  const strikeRegex = /~~(.+?)~~/g;
+  while ((match = strikeRegex.exec(text)) !== null) {
+    const start = lineFrom + match.index;
+    decorations.push(Decoration.replace({}).range(start, start + 2));
+    decorations.push(
+      Decoration.mark({ class: "cm-rendered-strikethrough" }).range(
+        start + 2,
+        start + 2 + match[1].length
+      )
+    );
+    decorations.push(
+      Decoration.replace({}).range(
+        start + 2 + match[1].length,
+        start + 2 + match[1].length + 2
+      )
+    );
+  }
+
+  // Inline code: `text`
+  const codeRegex = /`([^`]+)`/g;
+  while ((match = codeRegex.exec(text)) !== null) {
+    const start = lineFrom + match.index;
+    decorations.push(Decoration.replace({}).range(start, start + 1));
+    decorations.push(
+      Decoration.mark({ class: "cm-rendered-code" }).range(
+        start + 1,
+        start + 1 + match[1].length
+      )
+    );
+    decorations.push(
+      Decoration.replace({}).range(
+        start + 1 + match[1].length,
+        start + 1 + match[1].length + 1
+      )
+    );
+  }
+
+  // Links: [text](url) → show text only, styled
+  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  while ((match = linkRegex.exec(text)) !== null) {
+    const start = lineFrom + match.index;
+    const linkText = match[1];
+    const fullLen = match[0].length;
+    // Hide `[`
+    decorations.push(Decoration.replace({}).range(start, start + 1));
+    // Style link text
+    decorations.push(
+      Decoration.mark({ class: "cm-rendered-link" }).range(
+        start + 1,
+        start + 1 + linkText.length
+      )
+    );
+    // Hide `](url)`
+    decorations.push(
+      Decoration.replace({}).range(
+        start + 1 + linkText.length,
+        start + fullLen
+      )
+    );
+  }
+}
+
+export const livePreviewPlugin = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = buildDecorations(view);
+    }
+    update(update: ViewUpdate) {
+      if (
+        update.docChanged ||
+        update.selectionSet ||
+        update.viewportChanged
+      ) {
+        this.decorations = buildDecorations(update.view);
+      }
+    }
+  },
+  {
+    decorations: (v) => v.decorations,
+  }
+);

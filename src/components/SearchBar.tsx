@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { EditorView } from "@codemirror/view";
+import { SearchQuery, findNext, findPrevious, replaceNext, replaceAll, setSearchQuery } from "@codemirror/search";
 import { useAppStore } from "../stores/appStore";
-import type { Editor } from "@tiptap/react";
 
 interface SearchBarProps {
-  editor: Editor | null;
+  editorView: EditorView | null;
 }
 
-export function SearchBar({ editor }: SearchBarProps) {
+export function SearchBar({ editorView }: SearchBarProps) {
   const isSearchOpen = useAppStore((s) => s.isSearchOpen);
   const isReplaceOpen = useAppStore((s) => s.isReplaceOpen);
   const toggleSearch = useAppStore((s) => s.toggleSearch);
@@ -23,11 +24,11 @@ export function SearchBar({ editor }: SearchBarProps) {
   }, [isSearchOpen]);
 
   useEffect(() => {
-    if (!editor || !query) {
+    if (!editorView || !query) {
       setMatchCount(0);
       return;
     }
-    const text = editor.getText();
+    const text = editorView.state.doc.toString();
     const flags = caseSensitive ? "g" : "gi";
     const regex = new RegExp(
       query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
@@ -35,62 +36,45 @@ export function SearchBar({ editor }: SearchBarProps) {
     );
     const matches = text.match(regex);
     setMatchCount(matches ? matches.length : 0);
-  }, [query, editor, caseSensitive]);
+
+    const searchQuery = new SearchQuery({
+      search: query,
+      replace: replacement,
+      caseSensitive,
+      literal: true,
+    });
+    editorView.dispatch({ effects: setSearchQuery.of(searchQuery) });
+  }, [query, editorView, caseSensitive, replacement]);
+
+  const handleFindNext = useCallback(() => {
+    if (!editorView) return;
+    findNext(editorView);
+  }, [editorView]);
+
+  const handleFindPrev = useCallback(() => {
+    if (!editorView) return;
+    findPrevious(editorView);
+  }, [editorView]);
 
   const handleReplace = useCallback(() => {
-    if (!editor || !query) return;
-    const { state } = editor;
-    const { from, to } = state.selection;
-    const selectedText = state.doc.textBetween(from, to);
-    const matches = caseSensitive
-      ? selectedText === query
-      : selectedText.toLowerCase() === query.toLowerCase();
-    if (matches) {
-      editor
-        .chain()
-        .focus()
-        .deleteSelection()
-        .insertContent(replacement)
-        .run();
-    }
-  }, [editor, query, replacement, caseSensitive]);
+    if (!editorView || !query) return;
+    replaceNext(editorView);
+  }, [editorView, query]);
 
   const handleReplaceAll = useCallback(() => {
-    if (!editor || !query) return;
-    const text = editor.getText();
-    const flags = caseSensitive ? "g" : "gi";
-    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const regex = new RegExp(escaped, flags);
-    if (!regex.test(text)) return;
-
-    const { doc, tr } = editor.state;
-    const replacements: { from: number; to: number }[] = [];
-    doc.descendants((node, pos) => {
-      if (!node.isText || !node.text) return;
-      let match;
-      const nodeRegex = new RegExp(escaped, flags);
-      while ((match = nodeRegex.exec(node.text)) !== null) {
-        replacements.push({
-          from: pos + match.index,
-          to: pos + match.index + match[0].length,
-        });
-      }
-    });
-
-    for (let i = replacements.length - 1; i >= 0; i--) {
-      const { from, to } = replacements[i];
-      if (replacement) {
-        tr.replaceWith(from, to, editor.state.schema.text(replacement));
-      } else {
-        tr.delete(from, to);
-      }
-    }
-    editor.view.dispatch(tr);
-  }, [editor, query, replacement, caseSensitive]);
+    if (!editorView || !query) return;
+    replaceAll(editorView);
+  }, [editorView, query]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
       toggleSearch();
+    } else if (e.key === "Enter") {
+      if (e.shiftKey) {
+        handleFindPrev();
+      } else {
+        handleFindNext();
+      }
     }
   };
 

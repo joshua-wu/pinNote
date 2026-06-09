@@ -20,57 +20,57 @@ describe("WordCount accuracy", () => {
     vi.resetModules();
   });
 
-  it("counts words in plain HTML paragraph", async () => {
-    mockStore("<p>one two three four five</p>");
+  it("counts words in plain paragraph", async () => {
+    mockStore("one two three four five");
     const { WordCount: WC } = await import("../../src/components/WordCount");
     render(<WC />);
     expect(screen.getByText("5 words")).toBeInTheDocument();
   });
 
-  it("strips HTML tags and counts correctly", async () => {
-    mockStore("<p>Hello <strong>brave</strong> new <em>world</em></p>");
+  it("strips markdown formatting and counts correctly", async () => {
+    mockStore("Hello **brave** new *world*");
     const { WordCount: WC } = await import("../../src/components/WordCount");
     render(<WC />);
     expect(screen.getByText("4 words")).toBeInTheDocument();
   });
 
-  it("counts characters excluding HTML tags", async () => {
-    mockStore("<p>abc</p>");
+  it("counts characters excluding markdown syntax", async () => {
+    mockStore("abc");
     const { WordCount: WC } = await import("../../src/components/WordCount");
     render(<WC />);
     expect(screen.getByText("3 chars")).toBeInTheDocument();
   });
 
   it("handles multiple headings and paragraphs", async () => {
-    mockStore("<h1>Title</h1><p>First paragraph here</p><h2>Sub</h2><p>More text</p>");
+    mockStore("# Title\nFirst paragraph here\n## Sub\nMore text");
     const { WordCount: WC } = await import("../../src/components/WordCount");
     render(<WC />);
     expect(screen.getByText("7 words")).toBeInTheDocument();
   });
 
   it("handles empty content", async () => {
-    mockStore("<p></p>");
+    mockStore("");
     const { WordCount: WC } = await import("../../src/components/WordCount");
     render(<WC />);
     expect(screen.getByText("0 words")).toBeInTheDocument();
   });
 
   it("handles nested formatting", async () => {
-    mockStore("<p><strong><em>bold italic</em></strong> plain</p>");
+    mockStore("***bold italic*** plain");
     const { WordCount: WC } = await import("../../src/components/WordCount");
     render(<WC />);
     expect(screen.getByText("3 words")).toBeInTheDocument();
   });
 
   it("shows reading time of at least 1 min", async () => {
-    mockStore("<p>word</p>");
+    mockStore("word");
     const { WordCount: WC } = await import("../../src/components/WordCount");
     render(<WC />);
     expect(screen.getByText("~1 min read")).toBeInTheDocument();
   });
 
   it("returns null when not visible", async () => {
-    mockStore("<p>test</p>", false);
+    mockStore("test", false);
     const { WordCount: WC } = await import("../../src/components/WordCount");
     const { container } = render(<WC />);
     expect(container.firstChild).toBeNull();

@@ -1,4 +1,3 @@
-import { marked } from "marked";
 import TurndownService from "turndown";
 
 const turndown = new TurndownService({
@@ -24,20 +23,7 @@ turndown.addRule("taskList", {
   },
 });
 
-marked.setOptions({ async: false, gfm: true, breaks: false });
-
-export function markdownToHtml(md: string): string {
-  if (!md) return "";
-  return marked.parse(md, { async: false }) as string;
-}
-
 export function htmlToMarkdown(html: string): string {
   if (!html || html === "<p></p>") return "";
   return turndown.turndown(html);
-}
-
-export function htmlToPlainText(html: string): string {
-  const tempDiv = document.createElement("div");
-  tempDiv.innerHTML = html;
-  return tempDiv.textContent || tempDiv.innerText || "";
 }
