@@ -53,10 +53,12 @@
 .cm-rendered-code {
   font-family: 'JetBrains Mono', monospace;
   background: rgba(0, 0, 0, 0.06);
-  padding: 0.15em 0.4em;
-  border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.18);
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+  border: 1.5px solid rgba(78, 52, 46, 0.25);
   color: #6A1B9A;
+  display: inline-block;
+  line-height: 1.4;
 }
 .cm-rendered-link {
   color: #1565C0;

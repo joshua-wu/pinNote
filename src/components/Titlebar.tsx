@@ -20,6 +20,14 @@ export function Titlebar() {
     getCurrentWindow().close();
   };
 
+  const handleMinimize = () => {
+    getCurrentWindow().minimize();
+  };
+
+  const handleMaximize = () => {
+    getCurrentWindow().toggleMaximize();
+  };
+
   return (
     <div
       className="h-8 flex items-center justify-between px-2 select-none"
@@ -29,21 +37,35 @@ export function Titlebar() {
       }}
       data-tauri-drag-region
     >
-      <div className="flex items-center gap-1.5 pl-8">
+      <div className="flex items-center gap-1.5 pl-1">
         <button
           aria-label="Close window"
           onClick={handleClose}
-          className="w-3 h-3 rounded-full transition-colors group flex items-center justify-center opacity-40 hover:opacity-100"
+          className="w-3 h-3 rounded-full transition-colors group flex items-center justify-center opacity-60 hover:opacity-100"
           style={{ background: "#E53935" }}
         >
-          <svg
-            width="6"
-            height="6"
-            viewBox="0 0 6 6"
-            className="opacity-0 group-hover:opacity-100"
-            fill="white"
-          >
+          <svg width="6" height="6" viewBox="0 0 6 6" className="opacity-0 group-hover:opacity-100" fill="white">
             <path d="M0.5 0.5L5.5 5.5M5.5 0.5L0.5 5.5" stroke="white" strokeWidth="1.2" />
+          </svg>
+        </button>
+        <button
+          aria-label="Minimize window"
+          onClick={handleMinimize}
+          className="w-3 h-3 rounded-full transition-colors group flex items-center justify-center opacity-60 hover:opacity-100"
+          style={{ background: "#FBC02D" }}
+        >
+          <svg width="6" height="2" viewBox="0 0 6 2" className="opacity-0 group-hover:opacity-100">
+            <path d="M0.5 1H5.5" stroke="#886600" strokeWidth="1.2" />
+          </svg>
+        </button>
+        <button
+          aria-label="Maximize window"
+          onClick={handleMaximize}
+          className="w-3 h-3 rounded-full transition-colors group flex items-center justify-center opacity-60 hover:opacity-100"
+          style={{ background: "#4CAF50" }}
+        >
+          <svg width="6" height="6" viewBox="0 0 6 6" className="opacity-0 group-hover:opacity-100">
+            <path d="M1 3L3 1L5 3M1 3L3 5L5 3" stroke="#1B5E20" strokeWidth="1" fill="none" />
           </svg>
         </button>
       </div>

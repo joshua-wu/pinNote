@@ -75,6 +75,12 @@ const stickyNoteTheme = EditorView.theme({
   ".cm-line": {
     padding: "0 0",
   },
+  ".tok-monospace": {
+    background: "rgba(0, 0, 0, 0.06)",
+    padding: "0.12em 0.3em",
+    borderRadius: "5px",
+    border: "1.5px solid rgba(78, 52, 46, 0.25)",
+  },
 }, { dark: false });
 
 interface EditorProps {
