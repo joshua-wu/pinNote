@@ -179,10 +179,6 @@ function App() {
         color: "var(--note-text)",
       }}
     >
-      <div className="note-pushpin">
-        <div className="note-pushpin-head" />
-        <div className="note-pushpin-shaft" />
-      </div>
       <Titlebar />
       <div className="flex flex-1 overflow-hidden relative">
         <div className="flex-1 overflow-hidden flex flex-col relative">
