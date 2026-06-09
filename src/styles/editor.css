@@ -52,9 +52,10 @@
 .cm-rendered-strikethrough { text-decoration: line-through; opacity: 0.6; }
 .cm-rendered-code {
   font-family: 'JetBrains Mono', monospace;
-  background: rgba(0, 0, 0, 0.07);
-  padding: 0.1em 0.3em;
-  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.06);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
   color: #6A1B9A;
 }
 .cm-rendered-link {

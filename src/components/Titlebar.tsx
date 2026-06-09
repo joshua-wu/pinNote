@@ -51,20 +51,19 @@ export function Titlebar() {
         <button
           aria-label="Toggle pin"
           onClick={handleTogglePin}
-          className="w-6 h-6 flex items-center justify-center rounded transition-colors mr-1"
-          style={{ color: "var(--note-text-secondary)" }}
+          className="flex items-center justify-center rounded transition-all mr-1"
+          style={{
+            fontSize: "14px",
+            lineHeight: 1,
+            padding: "2px 4px",
+            opacity: isPinned ? 1 : 0.5,
+            transform: isPinned ? "rotate(-45deg) scale(1.1)" : "none",
+            filter: isPinned ? "drop-shadow(0 1px 2px rgba(0,0,0,0.3))" : "none",
+          }}
           onMouseEnter={(e) => e.currentTarget.style.background = "var(--note-interactive-hover)"}
           onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
         >
-          {isPinned ? (
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M4.146.146A.5.5 0 0 1 4.5 0h7a.5.5 0 0 1 .5.5c0 .68-.342 1.174-.646 1.479-.126.125-.25.224-.354.298v4.431l.078.048c.203.127.476.314.751.555C12.36 7.775 13 8.527 13 9.5a.5.5 0 0 1-.5.5h-4v4.5a.5.5 0 0 1-1 0V10h-4A.5.5 0 0 1 3 9.5c0-.973.64-1.725 1.17-2.189A5.921 5.921 0 0 1 5 6.708V2.277a2.77 2.77 0 0 1-.354-.298C4.342 1.674 4 1.179 4 .5a.5.5 0 0 1 .146-.354z" />
-            </svg>
-          ) : (
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2">
-              <path d="M4.146.146A.5.5 0 0 1 4.5 0h7a.5.5 0 0 1 .5.5c0 .68-.342 1.174-.646 1.479-.126.125-.25.224-.354.298v4.431l.078.048c.203.127.476.314.751.555C12.36 7.775 13 8.527 13 9.5a.5.5 0 0 1-.5.5h-4v4.5a.5.5 0 0 1-1 0V10h-4A.5.5 0 0 1 3 9.5c0-.973.64-1.725 1.17-2.189A5.921 5.921 0 0 1 5 6.708V2.277a2.77 2.77 0 0 1-.354-.298C4.342 1.674 4 1.179 4 .5a.5.5 0 0 1 .146-.354z" />
-            </svg>
-          )}
+          📌
         </button>
         <span
           className="text-xs font-medium"
