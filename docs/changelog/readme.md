@@ -12,3 +12,4 @@
 | [8](8-codemirror-live-preview.md) | 2026-06-09 | Replace TipTap with CodeMirror 6: raw markdown editor with Typora-like live preview, Blue Topaz colors, reactive outline panel |
 | [9](9-sticky-note-style.md) | 2026-06-09 | Transform app into classic light yellow sticky note style with pushpin decoration, folded corner, warm brown palette, and simplified titlebar |
 | [10](10-ui-polish.md) | 2026-06-09 | UI polish: 📌 emoji pin toggle, bordered inline code, centered pushpin in app icon |
+| [11](11-fix-code-rendering.md) | 2026-06-09 | Fix code block rendering: skip live preview inside fenced blocks, tighten inline code box, remove unused pushpin CSS, re-center dock icon |
