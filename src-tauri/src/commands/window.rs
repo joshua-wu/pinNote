@@ -55,3 +55,8 @@ pub fn save_window_state(state: WindowState) -> Result<(), String> {
 pub fn load_app_config() -> Result<config::AppConfig, String> {
     Ok(config::load_config())
 }
+
+#[command]
+pub fn save_app_config(config_data: config::AppConfig) -> Result<(), String> {
+    config::save_config(&config_data)
+}

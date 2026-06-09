@@ -1,6 +1,11 @@
 @import "tailwindcss";
+@import "highlight.js/styles/atom-one-dark.min.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+html, body {
+  background: transparent;
+}
 
 /* Blue Topaz Dark Theme Variables */
 .dark {

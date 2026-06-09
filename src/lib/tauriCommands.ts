@@ -49,8 +49,15 @@ export function saveWindowState(state: WindowState): Promise<void> {
 export interface AppConfig {
   theme: string | null;
   is_pinned: boolean | null;
+  font_size: number | null;
+  line_spacing: number | null;
+  opacity: number | null;
 }
 
 export function loadAppConfig(): Promise<AppConfig> {
   return invoke<AppConfig>("load_app_config");
+}
+
+export function saveAppConfig(configData: AppConfig): Promise<void> {
+  return invoke("save_app_config", { configData });
 }

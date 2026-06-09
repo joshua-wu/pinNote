@@ -16,6 +16,7 @@ import {
   saveWindowState,
   setAlwaysOnTop,
   loadAppConfig,
+  saveAppConfig,
 } from "./lib/tauriCommands";
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
   useAutoSave();
   const [editor, setEditor] = useState<TipTapEditor | null>(null);
   const isOutlineOpen = useAppStore((s) => s.isOutlineOpen);
+  const opacity = useAppStore((s) => s.opacity);
 
   const { handleNew, handleOpen, handleSave, handleSaveAs } =
     useFileOperations();
@@ -39,10 +41,22 @@ function App() {
       const config = await loadAppConfig().catch(() => ({
         theme: null,
         is_pinned: null,
+        font_size: null,
+        line_spacing: null,
+        opacity: null,
       }));
       if (config.is_pinned) {
         useAppStore.getState().togglePin();
         await setAlwaysOnTop(true).catch(() => {});
+      }
+      if (config.font_size) {
+        useAppStore.getState().setFontSize(config.font_size);
+      }
+      if (config.line_spacing) {
+        useAppStore.getState().setLineSpacing(config.line_spacing);
+      }
+      if (config.opacity) {
+        useAppStore.getState().setOpacity(config.opacity);
       }
 
       const windowState = await loadWindowState().catch(() => null);
@@ -74,7 +88,19 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const persistConfig = () => {
+      const s = useAppStore.getState();
+      saveAppConfig({
+        theme: null,
+        is_pinned: s.isPinned,
+        font_size: s.fontSize,
+        line_spacing: s.lineSpacing,
+        opacity: s.opacity,
+      }).catch(() => {});
+    };
+
     const unlisten = listen<string>("menu-event", (event) => {
+      const store = useAppStore.getState();
       switch (event.payload) {
         case "new":
           handleNew();
@@ -91,6 +117,50 @@ function App() {
         case "quit":
           window.close();
           break;
+        case "font_small":
+          store.setFontSize(13);
+          persistConfig();
+          break;
+        case "font_medium":
+          store.setFontSize(14);
+          persistConfig();
+          break;
+        case "font_large":
+          store.setFontSize(16);
+          persistConfig();
+          break;
+        case "font_xlarge":
+          store.setFontSize(18);
+          persistConfig();
+          break;
+        case "spacing_compact":
+          store.setLineSpacing(1.3);
+          persistConfig();
+          break;
+        case "spacing_normal":
+          store.setLineSpacing(1.5);
+          persistConfig();
+          break;
+        case "spacing_relaxed":
+          store.setLineSpacing(1.8);
+          persistConfig();
+          break;
+        case "opacity_100":
+          store.setOpacity(100);
+          persistConfig();
+          break;
+        case "opacity_90":
+          store.setOpacity(90);
+          persistConfig();
+          break;
+        case "opacity_80":
+          store.setOpacity(80);
+          persistConfig();
+          break;
+        case "opacity_70":
+          store.setOpacity(70);
+          persistConfig();
+          break;
       }
     });
     return () => {
@@ -103,7 +173,10 @@ function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-white dark:bg-[var(--bt-bg-primary)] text-gray-900 dark:text-[var(--bt-text-normal)]">
+    <div
+      className="h-screen w-screen flex flex-col bg-white dark:bg-[var(--bt-bg-primary)] text-gray-900 dark:text-[var(--bt-text-normal)] rounded-lg overflow-hidden"
+      style={{ opacity: opacity / 100 }}
+    >
       <Titlebar />
       <div className="flex flex-1 overflow-hidden relative">
         <div className="flex-1 overflow-hidden flex flex-col relative">

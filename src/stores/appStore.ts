@@ -13,6 +13,9 @@ interface AppState {
   isSearchOpen: boolean;
   isReplaceOpen: boolean;
   isWordCountVisible: boolean;
+  fontSize: number;
+  lineSpacing: number;
+  opacity: number;
 
   setFilePath: (path: string | null) => void;
   setContent: (content: string) => void;
@@ -24,6 +27,9 @@ interface AppState {
   toggleReplace: () => void;
   toggleWordCount: () => void;
   resetFile: () => void;
+  setFontSize: (size: number) => void;
+  setLineSpacing: (spacing: number) => void;
+  setOpacity: (opacity: number) => void;
 }
 
 export const useAppStore = create<AppState>()((set) => ({
@@ -37,6 +43,9 @@ export const useAppStore = create<AppState>()((set) => ({
   isSearchOpen: false,
   isReplaceOpen: false,
   isWordCountVisible: false,
+  fontSize: 14,
+  lineSpacing: 1.5,
+  opacity: 100,
 
   setFilePath: (filePath) =>
     set({
@@ -76,4 +85,10 @@ export const useAppStore = create<AppState>()((set) => ({
       content: "",
       isDirty: false,
     }),
+
+  setFontSize: (fontSize) => set({ fontSize }),
+
+  setLineSpacing: (lineSpacing) => set({ lineSpacing }),
+
+  setOpacity: (opacity) => set({ opacity }),
 }));

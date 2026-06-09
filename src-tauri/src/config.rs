@@ -6,6 +6,9 @@ use std::path::PathBuf;
 pub struct AppConfig {
     pub theme: Option<String>,
     pub is_pinned: Option<bool>,
+    pub font_size: Option<f64>,
+    pub line_spacing: Option<f64>,
+    pub opacity: Option<f64>,
 }
 
 pub fn config_dir() -> Result<PathBuf, String> {

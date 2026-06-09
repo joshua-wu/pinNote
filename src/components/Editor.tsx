@@ -19,6 +19,8 @@ interface EditorProps {
 
 export function Editor({ onEditorReady }: EditorProps) {
   const setContent = useAppStore((s) => s.setContent);
+  const fontSize = useAppStore((s) => s.fontSize);
+  const lineSpacing = useAppStore((s) => s.lineSpacing);
   const isInternalUpdate = useRef(false);
 
   const editor = useEditor({
@@ -34,6 +36,10 @@ export function Editor({ onEditorReady }: EditorProps) {
       Link.configure({
         autolink: true,
         openOnClick: false,
+        HTMLAttributes: {
+          rel: "noopener noreferrer",
+          target: null,
+        },
       }),
       Image,
       CodeBlockLowlight.configure({ lowlight }),
@@ -46,6 +52,19 @@ export function Editor({ onEditorReady }: EditorProps) {
     editorProps: {
       attributes: {
         class: "outline-none min-h-full",
+      },
+      handleClick: (_view, _pos, event) => {
+        if (event.metaKey || event.ctrlKey) {
+          const link = (event.target as HTMLElement).closest("a");
+          if (link) {
+            const href = link.getAttribute("href");
+            if (href) {
+              window.open(href, "_blank");
+              return true;
+            }
+          }
+        }
+        return false;
       },
     },
   });
@@ -64,6 +83,7 @@ export function Editor({ onEditorReady }: EditorProps) {
           isInternalUpdate.current = false;
           return;
         }
+        if (editor.getHTML() === state.content) return;
         editor.commands.setContent(state.content);
       }
     });
@@ -72,7 +92,14 @@ export function Editor({ onEditorReady }: EditorProps) {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <EditorContent editor={editor} className="h-full" />
+      <EditorContent
+        editor={editor}
+        className="h-full"
+        style={{
+          fontSize: `${fontSize}px`,
+          lineHeight: `${lineSpacing}`,
+        }}
+      />
     </div>
   );
 }
