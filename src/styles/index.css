@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "highlight.js/styles/atom-one-dark.min.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -18,7 +17,7 @@ html, body {
   --bt-interactive: #2b2b2b;
   --bt-interactive-hover: #373737;
   --bt-border: #4a4a4a;
-  --bt-code-bg: #111111e0;
+  --bt-code-bg: #1111118c;
   --bt-code-text: #d58000;
   --bt-h1: hsl(78, 62%, 47%);
   --bt-h2: hsl(118, 42%, 49%);
@@ -30,3 +29,51 @@ html, body {
   --bt-blockquote-border: #4a4a4a;
   --bt-blockquote-text: #8a8a8a;
 }
+
+/* Blue Topaz Code Syntax Highlighting (matching Obsidian Blue Topaz default) */
+.dark .hljs {
+  color: #ebdbb2;
+  background: var(--bt-code-bg);
+}
+
+.dark .hljs-keyword,
+.dark .hljs-selector-tag { color: #478fee; }
+
+.dark .hljs-string,
+.dark .hljs-addition { color: #abd58e; }
+
+.dark .hljs-comment,
+.dark .hljs-quote { color: #568060; }
+
+.dark .hljs-title,
+.dark .hljs-title.function_,
+.dark .hljs-section { color: #cac685; }
+
+.dark .hljs-variable,
+.dark .hljs-template-variable,
+.dark .hljs-tag { color: #db7c84; }
+
+.dark .hljs-attr,
+.dark .hljs-attribute,
+.dark .hljs-built_in { color: #a0c7e9; }
+
+.dark .hljs-number,
+.dark .hljs-literal { color: #d6b87f; }
+
+.dark .hljs-type,
+.dark .hljs-params { color: #c594d4; }
+
+.dark .hljs-operator,
+.dark .hljs-punctuation { color: #abb2bf; }
+
+.dark .hljs-meta { color: #a89984; }
+
+.dark .hljs-deletion { color: #db7c84; background: rgba(219, 124, 132, 0.1); }
+
+.dark .hljs-symbol,
+.dark .hljs-bullet { color: #abd58e; }
+
+.dark .hljs-link { color: #a0c7e9; text-decoration: underline; }
+
+.dark .hljs-emphasis { font-style: italic; }
+.dark .hljs-strong { font-weight: bold; }
