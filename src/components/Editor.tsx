@@ -7,8 +7,10 @@ import { defaultKeymap, indentWithTab, history, historyKeymap } from "@codemirro
 import { syntaxHighlighting, HighlightStyle, bracketMatching } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
 import { searchKeymap } from "@codemirror/search";
+import { emacs } from "@replit/codemirror-emacs";
 import { useAppStore } from "../stores/appStore";
 import { livePreviewPlugin } from "../lib/livePreview";
+import "katex/dist/katex.min.css";
 
 const blueTopazHighlight = HighlightStyle.define([
   { tag: tags.heading1, color: "#3a8fff", fontWeight: "700", fontSize: "1.6em" },
@@ -108,6 +110,7 @@ export function Editor({ onViewReady }: EditorProps) {
         bracketMatching(),
         placeholder("Start writing..."),
         keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
+        emacs(),
         updateListener,
         EditorView.lineWrapping,
         livePreviewPlugin,

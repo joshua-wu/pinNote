@@ -7,6 +7,31 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import { Range, RangeSet } from "@codemirror/state";
+import katex from "katex";
+
+class MathWidget extends WidgetType {
+  constructor(private latex: string, private displayMode: boolean) {
+    super();
+  }
+  toDOM() {
+    const span = document.createElement("span");
+    span.className = `cm-math-widget ${this.displayMode ? "cm-math-block" : "cm-math-inline"}`;
+    try {
+      katex.render(this.latex, span, {
+        displayMode: this.displayMode,
+        throwOnError: false,
+        output: "html",
+      });
+    } catch {
+      span.textContent = this.latex;
+      span.className += " cm-math-error";
+    }
+    return span;
+  }
+  eq(other: MathWidget) {
+    return this.latex === other.latex && this.displayMode === other.displayMode;
+  }
+}
 
 class BulletWidget extends WidgetType {
   toDOM() {
@@ -220,6 +245,32 @@ function decorateInline(
     decorations.push(
       Decoration.replace({}).range(
         start + 1 + linkText.length,
+        start + fullLen
+      )
+    );
+  }
+
+  // Inline math: $...$  (not $$)
+  const inlineMathRegex = /(?<!\$)\$(?!\$)([^$\n]+?)\$(?!\$)/g;
+  while ((match = inlineMathRegex.exec(text)) !== null) {
+    const start = lineFrom + match.index;
+    const fullLen = match[0].length;
+    decorations.push(
+      Decoration.replace({ widget: new MathWidget(match[1], false) }).range(
+        start,
+        start + fullLen
+      )
+    );
+  }
+
+  // Block math: $$...$$  (on single line)
+  const blockMathRegex = /\$\$(.+?)\$\$/g;
+  while ((match = blockMathRegex.exec(text)) !== null) {
+    const start = lineFrom + match.index;
+    const fullLen = match[0].length;
+    decorations.push(
+      Decoration.replace({ widget: new MathWidget(match[1], true) }).range(
+        start,
         start + fullLen
       )
     );

@@ -57,3 +57,24 @@
 .cm-checkbox-checked {
   color: #4caf7c;
 }
+
+/* Live Preview: math rendering */
+.cm-math-widget .katex {
+  font-size: 1.1em;
+}
+.cm-math-inline {
+  display: inline;
+}
+.cm-math-block {
+  display: block;
+  text-align: center;
+  margin: 0.5em 0;
+}
+.cm-math-block .katex {
+  font-size: 1.3em;
+}
+.cm-math-error {
+  color: #e74c3c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em;
+}
