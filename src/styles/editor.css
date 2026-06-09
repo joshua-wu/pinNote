@@ -52,7 +52,6 @@
 .cm-rendered-strikethrough { text-decoration: line-through; opacity: 0.6; }
 .cm-rendered-code {
   font-family: 'JetBrains Mono', monospace;
-  background: rgba(0, 0, 0, 0.06);
   padding: 0.05em 0.12em;
   border-radius: 3px;
   border: 1px solid rgba(78, 52, 46, 0.2);

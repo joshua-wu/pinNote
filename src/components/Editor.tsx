@@ -25,7 +25,7 @@ const stickyNoteHighlight = HighlightStyle.define([
   { tag: tags.url, color: "#1565C0", textDecoration: "underline" },
   { tag: tags.labelName, color: "#1565C0", textDecoration: "underline" },
   { tag: tags.quote, color: "#8D6E63", fontStyle: "italic" },
-  { tag: tags.monospace, color: "#6A1B9A", fontFamily: "'JetBrains Mono', monospace", background: "rgba(0,0,0,0.06)", borderRadius: "4px", padding: "0.15em 0.1em" },
+  { tag: tags.monospace, color: "#6A1B9A", fontFamily: "'JetBrains Mono', monospace", borderRadius: "4px", padding: "0.15em 0.1em" },
   { tag: tags.processingInstruction, color: "#8D6E63" },
   { tag: tags.keyword, color: "#1565C0" },
   { tag: tags.string, color: "#2E7D32" },
@@ -76,7 +76,6 @@ const stickyNoteTheme = EditorView.theme({
     padding: "0 0",
   },
   ".tok-monospace": {
-    background: "rgba(0, 0, 0, 0.06)",
     padding: "0.05em 0.12em",
     borderRadius: "3px",
     border: "1px solid rgba(78, 52, 46, 0.2)",
