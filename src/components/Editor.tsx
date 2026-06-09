@@ -27,6 +27,7 @@ export function Editor({ onEditorReady }: EditorProps) {
     extensions: [
       StarterKit.configure({
         codeBlock: false,
+        link: false,
       }),
       Placeholder.configure({
         placeholder: "Start writing...",
