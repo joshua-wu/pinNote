@@ -57,18 +57,22 @@ class CheckboxWidget extends WidgetType {
 function buildDecorations(view: EditorView): DecorationSet {
   const decorations: Range<Decoration>[] = [];
   const cursorLine = view.state.doc.lineAt(view.state.selection.main.head).number;
+  let inCodeBlock = false;
 
-  for (const { from, to } of view.visibleRanges) {
-    for (let pos = from; pos <= to; ) {
-      const line = view.state.doc.lineAt(pos);
-      const lineNum = line.number;
-      const text = line.text;
+  const doc = view.state.doc;
+  for (let i = 1; i <= doc.lines; i++) {
+    const line = doc.line(i);
+    const text = line.text;
 
-      if (lineNum !== cursorLine) {
-        decorateNonCursorLine(text, line.from, decorations);
-      }
+    if (/^```/.test(text)) {
+      inCodeBlock = !inCodeBlock;
+      continue;
+    }
 
-      pos = line.to + 1;
+    if (inCodeBlock) continue;
+
+    if (line.number !== cursorLine) {
+      decorateNonCursorLine(text, line.from, decorations);
     }
   }
 
