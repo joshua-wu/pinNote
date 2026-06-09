@@ -6,7 +6,6 @@ import { languages } from "@codemirror/language-data";
 import { defaultKeymap, indentWithTab, history, historyKeymap } from "@codemirror/commands";
 import { syntaxHighlighting, HighlightStyle, bracketMatching } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
-import { searchKeymap } from "@codemirror/search";
 import { emacs } from "@replit/codemirror-emacs";
 import { useAppStore } from "../stores/appStore";
 import { livePreviewPlugin } from "../lib/livePreview";
@@ -109,8 +108,8 @@ export function Editor({ onViewReady }: EditorProps) {
         highlightActiveLine(),
         bracketMatching(),
         placeholder("Start writing..."),
-        keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
         emacs(),
+        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         updateListener,
         EditorView.lineWrapping,
         livePreviewPlugin,
