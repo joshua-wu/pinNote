@@ -1,3 +1,4 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useAppStore } from "../stores/appStore";
 import { setAlwaysOnTop } from "../lib/tauriCommands";
 
@@ -15,21 +16,44 @@ export function Titlebar() {
     setAlwaysOnTop(willBePinned).catch(() => {});
   };
 
+  const handleClose = () => {
+    getCurrentWindow().close();
+  };
+
   return (
     <div
       className="h-10 flex items-center justify-between px-2 border-b border-gray-200 dark:border-gray-700 select-none bg-gray-50 dark:bg-gray-800"
       data-tauri-drag-region
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
+        <button
+          aria-label="Close window"
+          onClick={handleClose}
+          className="w-3 h-3 rounded-full bg-red-500 hover:bg-red-600 transition-colors group flex items-center justify-center"
+        >
+          <svg
+            width="6"
+            height="6"
+            viewBox="0 0 6 6"
+            className="opacity-0 group-hover:opacity-100"
+            fill="white"
+          >
+            <path d="M0.5 0.5L5.5 5.5M5.5 0.5L0.5 5.5" stroke="white" strokeWidth="1.2" />
+          </svg>
+        </button>
+        <div className="w-3 h-3 rounded-full bg-yellow-500" />
+        <div className="w-3 h-3 rounded-full bg-green-500" />
+      </div>
+      <div className="flex-1 flex items-center justify-center" data-tauri-drag-region>
         <button
           aria-label="Toggle pin"
           onClick={handleTogglePin}
-          className="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+          className="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors mr-1"
         >
           {isPinned ? (
             <svg
-              width="16"
-              height="16"
+              width="14"
+              height="14"
               viewBox="0 0 16 16"
               fill="currentColor"
             >
@@ -37,8 +61,8 @@ export function Titlebar() {
             </svg>
           ) : (
             <svg
-              width="16"
-              height="16"
+              width="14"
+              height="14"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"

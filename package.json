@@ -28,7 +28,6 @@
     "marked": "^18.0.5",
     "react": "latest",
     "react-dom": "latest",
-    "tiptap-markdown": "latest",
     "turndown": "^7.2.4",
     "zustand": "latest"
   },

@@ -10,6 +10,11 @@ vi.mock("../../src/lib/tauriCommands", () => ({
   setAlwaysOnTop: (pinned: boolean) => mockSetAlwaysOnTop(pinned),
 }));
 
+const mockClose = vi.fn();
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({ close: mockClose }),
+}));
+
 vi.mock("../../src/stores/appStore", () => ({
   useAppStore: (selector: any) => {
     const state = {

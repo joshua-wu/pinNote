@@ -25,7 +25,7 @@ const {
 });
 
 vi.mock("../../src/lib/tauriCommands", () => ({
-  setAlwaysOnTop: (...args: unknown[]) => mockSetAlwaysOnTop(...args),
+  setAlwaysOnTop: (...args: unknown[]) => mockSetAlwaysOnTop(...(args as [])),
 }));
 
 vi.mock("../../src/stores/appStore", () => {

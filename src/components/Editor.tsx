@@ -45,7 +45,7 @@ export function Editor({ onEditorReady }: EditorProps) {
     },
     editorProps: {
       attributes: {
-        class: "prose dark:prose-invert max-w-none outline-none min-h-full p-4",
+        class: "outline-none min-h-full",
       },
     },
   });

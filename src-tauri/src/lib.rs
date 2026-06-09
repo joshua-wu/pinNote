@@ -130,8 +130,13 @@ pub fn run() {
             Ok(())
         })
         .on_menu_event(|app, event| {
+            let id = event.id.0.as_str();
+            if id == "quit" {
+                app.exit(0);
+                return;
+            }
             if let Some(window) = app.get_webview_window("main") {
-                let _ = window.emit("menu-event", event.id.0.as_str());
+                let _ = window.emit("menu-event", id);
             }
         })
         .invoke_handler(tauri::generate_handler![
