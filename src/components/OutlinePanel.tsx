@@ -54,13 +54,22 @@ export function OutlinePanel() {
   };
 
   return (
-    <div className="w-56 border-l border-gray-200 dark:border-[var(--bt-border)] bg-gray-50 dark:bg-[var(--bt-bg-secondary)] overflow-y-auto flex-shrink-0 transition-all duration-200">
+    <div
+      className="w-56 overflow-y-auto flex-shrink-0 transition-all duration-200"
+      style={{
+        borderLeft: "1px solid var(--note-border)",
+        background: "rgba(255, 249, 196, 0.5)",
+      }}
+    >
       <div className="p-3">
-        <h3 className="text-xs font-semibold uppercase text-gray-500 dark:text-[var(--bt-text-muted)] mb-2">
+        <h3
+          className="text-xs font-semibold uppercase mb-2"
+          style={{ color: "var(--note-text-muted)" }}
+        >
           Outline
         </h3>
         {headings.length === 0 ? (
-          <p className="text-xs text-gray-400 dark:text-[var(--bt-text-muted)]">
+          <p className="text-xs" style={{ color: "var(--note-text-muted)" }}>
             No headings found
           </p>
         ) : (
@@ -69,8 +78,13 @@ export function OutlinePanel() {
               <li key={`${h.level}-${h.text}-${i}`}>
                 <button
                   onClick={() => scrollToHeading(h.line)}
-                  className="w-full text-left text-sm py-1 px-1 rounded hover:bg-gray-200 dark:hover:bg-[var(--bt-interactive-hover)] transition-colors truncate"
-                  style={{ paddingLeft: `${(h.level - 1) * 0.75 + 0.25}rem` }}
+                  className="w-full text-left text-sm py-1 px-1 rounded transition-colors truncate"
+                  style={{
+                    paddingLeft: `${(h.level - 1) * 0.75 + 0.25}rem`,
+                    color: "var(--note-text-secondary)",
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.background = "var(--note-interactive-hover)"}
+                  onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
                   title={h.text}
                 >
                   {h.text}

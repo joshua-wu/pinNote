@@ -82,7 +82,12 @@ export function SearchBar({ editorView }: SearchBarProps) {
 
   return (
     <div
-      className="absolute top-0 right-0 z-50 m-2 bg-white dark:bg-[var(--bt-bg-tertiary)] border border-gray-300 dark:border-[var(--bt-border)] rounded-lg shadow-lg p-2 flex flex-col gap-2 min-w-72"
+      className="absolute top-0 right-0 z-50 m-2 rounded-lg shadow-lg p-2 flex flex-col gap-2 min-w-72"
+      style={{
+        background: "rgba(255, 249, 196, 0.97)",
+        border: "1px solid var(--note-border)",
+        color: "var(--note-text)",
+      }}
       onKeyDown={handleKeyDown}
     >
       <div className="flex items-center gap-2">
@@ -92,20 +97,30 @@ export function SearchBar({ editorView }: SearchBarProps) {
           placeholder="Search..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="flex-1 px-2 py-1 text-sm bg-gray-100 dark:bg-[var(--bt-interactive)] rounded border-none outline-none"
+          className="flex-1 px-2 py-1 text-sm rounded border-none outline-none"
+          style={{
+            background: "rgba(0, 0, 0, 0.06)",
+            color: "var(--note-text)",
+          }}
         />
         <button
           onClick={() => setCaseSensitive(!caseSensitive)}
-          className={`text-xs px-1.5 py-0.5 rounded ${caseSensitive ? "bg-blue-500 text-white" : "bg-gray-200 dark:bg-[var(--bt-interactive-hover)]"}`}
+          className="text-xs px-1.5 py-0.5 rounded"
+          style={{
+            background: caseSensitive ? "#1565C0" : "rgba(0, 0, 0, 0.06)",
+            color: caseSensitive ? "white" : "var(--note-text-secondary)",
+          }}
           title="Case sensitive"
         >
           Aa
         </button>
-        <span className="text-xs text-gray-500 min-w-8">{matchCount}</span>
+        <span className="text-xs min-w-8" style={{ color: "var(--note-text-muted)" }}>
+          {matchCount}
+        </span>
         <button
           aria-label="Close search"
           onClick={toggleSearch}
-          className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          style={{ color: "var(--note-text-muted)" }}
         >
           ✕
         </button>
@@ -117,17 +132,23 @@ export function SearchBar({ editorView }: SearchBarProps) {
             placeholder="Replace..."
             value={replacement}
             onChange={(e) => setReplacement(e.target.value)}
-            className="flex-1 px-2 py-1 text-sm bg-gray-100 dark:bg-[var(--bt-interactive)] rounded border-none outline-none"
+            className="flex-1 px-2 py-1 text-sm rounded border-none outline-none"
+            style={{
+              background: "rgba(0, 0, 0, 0.06)",
+              color: "var(--note-text)",
+            }}
           />
           <button
             onClick={handleReplace}
-            className="text-xs px-2 py-0.5 rounded bg-gray-200 dark:bg-[var(--bt-interactive)] hover:bg-gray-300 dark:hover:bg-[var(--bt-interactive-hover)]"
+            className="text-xs px-2 py-0.5 rounded transition-colors"
+            style={{ background: "rgba(0, 0, 0, 0.06)", color: "var(--note-text-secondary)" }}
           >
             Replace
           </button>
           <button
             onClick={handleReplaceAll}
-            className="text-xs px-2 py-0.5 rounded bg-gray-200 dark:bg-[var(--bt-interactive)] hover:bg-gray-300 dark:hover:bg-[var(--bt-interactive-hover)]"
+            className="text-xs px-2 py-0.5 rounded transition-colors"
+            style={{ background: "rgba(0, 0, 0, 0.06)", color: "var(--note-text-secondary)" }}
           >
             All
           </button>

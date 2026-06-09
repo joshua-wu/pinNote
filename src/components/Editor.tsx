@@ -11,56 +11,56 @@ import { useAppStore } from "../stores/appStore";
 import { livePreviewPlugin } from "../lib/livePreview";
 import "katex/dist/katex.min.css";
 
-const blueTopazHighlight = HighlightStyle.define([
-  { tag: tags.heading1, color: "#3a8fff", fontWeight: "700", fontSize: "1.6em" },
-  { tag: tags.heading2, color: "#4caf7c", fontWeight: "600", fontSize: "1.4em" },
-  { tag: tags.heading3, color: "#2bb5a0", fontWeight: "600", fontSize: "1.25em" },
-  { tag: tags.heading4, color: "#8a8a8a", fontWeight: "600", fontSize: "1.1em" },
-  { tag: tags.heading5, color: "#2bb5a0", fontWeight: "600" },
-  { tag: tags.heading6, color: "#9c7cdb", fontWeight: "600" },
-  { tag: tags.strong, color: "#e67e22", fontWeight: "700" },
-  { tag: tags.emphasis, color: "#56c8d8", fontStyle: "italic" },
+const stickyNoteHighlight = HighlightStyle.define([
+  { tag: tags.heading1, color: "#1565C0", fontWeight: "700", fontSize: "1.6em" },
+  { tag: tags.heading2, color: "#2E7D32", fontWeight: "600", fontSize: "1.4em" },
+  { tag: tags.heading3, color: "#00838F", fontWeight: "600", fontSize: "1.25em" },
+  { tag: tags.heading4, color: "#6D4C41", fontWeight: "600", fontSize: "1.1em" },
+  { tag: tags.heading5, color: "#00838F", fontWeight: "600" },
+  { tag: tags.heading6, color: "#6A1B9A", fontWeight: "600" },
+  { tag: tags.strong, color: "#E65100", fontWeight: "700" },
+  { tag: tags.emphasis, color: "#00838F", fontStyle: "italic" },
   { tag: tags.strikethrough, textDecoration: "line-through" },
-  { tag: tags.link, color: "#5b9ef5", textDecoration: "underline" },
-  { tag: tags.url, color: "#5b9ef5", textDecoration: "underline" },
-  { tag: tags.labelName, color: "#5b9ef5", textDecoration: "underline" },
-  { tag: tags.quote, color: "#8a8a8a", fontStyle: "italic" },
-  { tag: tags.monospace, color: "#e6a855", fontFamily: "'JetBrains Mono', monospace" },
-  { tag: tags.processingInstruction, color: "#8a8a8a" },
-  { tag: tags.keyword, color: "#478fee" },
-  { tag: tags.string, color: "#abd58e" },
-  { tag: tags.comment, color: "#568060" },
-  { tag: tags.function(tags.variableName), color: "#cac685" },
-  { tag: tags.variableName, color: "#db7c84" },
-  { tag: tags.attributeName, color: "#a0c7e9" },
-  { tag: tags.number, color: "#d6b87f" },
-  { tag: tags.typeName, color: "#c594d4" },
-  { tag: tags.operator, color: "#abb2bf" },
-  { tag: tags.punctuation, color: "#abb2bf" },
-  { tag: tags.meta, color: "#a89984" },
-  { tag: tags.contentSeparator, color: "#4a4a4a" },
-  { tag: tags.list, color: "#2bb5a0" },
+  { tag: tags.link, color: "#1565C0", textDecoration: "underline" },
+  { tag: tags.url, color: "#1565C0", textDecoration: "underline" },
+  { tag: tags.labelName, color: "#1565C0", textDecoration: "underline" },
+  { tag: tags.quote, color: "#8D6E63", fontStyle: "italic" },
+  { tag: tags.monospace, color: "#6A1B9A", fontFamily: "'JetBrains Mono', monospace" },
+  { tag: tags.processingInstruction, color: "#8D6E63" },
+  { tag: tags.keyword, color: "#1565C0" },
+  { tag: tags.string, color: "#2E7D32" },
+  { tag: tags.comment, color: "#8D6E63" },
+  { tag: tags.function(tags.variableName), color: "#6A1B9A" },
+  { tag: tags.variableName, color: "#C62828" },
+  { tag: tags.attributeName, color: "#00838F" },
+  { tag: tags.number, color: "#E65100" },
+  { tag: tags.typeName, color: "#6A1B9A" },
+  { tag: tags.operator, color: "#5D4037" },
+  { tag: tags.punctuation, color: "#5D4037" },
+  { tag: tags.meta, color: "#8D6E63" },
+  { tag: tags.contentSeparator, color: "#D7CCC8" },
+  { tag: tags.list, color: "#2E7D32" },
 ]);
 
-const blueTopazTheme = EditorView.theme({
+const stickyNoteTheme = EditorView.theme({
   "&": {
     backgroundColor: "transparent",
-    color: "#bdbdbd",
+    color: "#4E342E",
     height: "100%",
   },
   ".cm-content": {
     padding: "1rem",
-    caretColor: "#bdbdbd",
+    caretColor: "#5D4037",
     fontFamily: "inherit",
   },
   ".cm-cursor": {
-    borderLeftColor: "#bdbdbd",
+    borderLeftColor: "#5D4037",
   },
   ".cm-activeLine": {
-    backgroundColor: "rgba(255, 255, 255, 0.03)",
+    backgroundColor: "rgba(0, 0, 0, 0.03)",
   },
   ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-    backgroundColor: "rgba(71, 143, 238, 0.25) !important",
+    backgroundColor: "rgba(139, 90, 43, 0.2) !important",
   },
   ".cm-gutters": {
     display: "none",
@@ -75,7 +75,7 @@ const blueTopazTheme = EditorView.theme({
   ".cm-line": {
     padding: "0 0",
   },
-}, { dark: true });
+}, { dark: false });
 
 interface EditorProps {
   onViewReady?: (view: EditorView) => void;
@@ -101,8 +101,8 @@ export function Editor({ onViewReady }: EditorProps) {
     const state = EditorState.create({
       doc: useAppStore.getState().content,
       extensions: [
-        blueTopazTheme,
-        syntaxHighlighting(blueTopazHighlight),
+        stickyNoteTheme,
+        syntaxHighlighting(stickyNoteHighlight),
         markdown({ base: markdownLanguage, codeLanguages: languages }),
         history(),
         drawSelection(),

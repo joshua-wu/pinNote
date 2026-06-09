@@ -6,7 +6,6 @@ import { Editor } from "./components/Editor";
 import { OutlinePanel } from "./components/OutlinePanel";
 import { SearchBar } from "./components/SearchBar";
 import { WordCount } from "./components/WordCount";
-import { useTheme } from "./hooks/useTheme";
 import { useAutoSave, recoverContent } from "./hooks/useAutoSave";
 import { useFileOperations } from "./hooks/useFileOperations";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
@@ -20,7 +19,6 @@ import {
 } from "./lib/tauriCommands";
 
 function App() {
-  useTheme();
   useAutoSave();
   const [editorView, setEditorView] = useState<EditorView | null>(null);
   const isOutlineOpen = useAppStore((s) => s.isOutlineOpen);
@@ -174,9 +172,17 @@ function App() {
 
   return (
     <div
-      className="h-screen w-screen flex flex-col bg-white dark:bg-[var(--bt-bg-primary)] text-gray-900 dark:text-[var(--bt-text-normal)] rounded-lg overflow-hidden"
-      style={{ opacity: opacity / 100 }}
+      className="h-screen w-screen flex flex-col rounded-lg overflow-hidden relative"
+      style={{
+        opacity: opacity / 100,
+        background: "linear-gradient(135deg, #FFF9C4 0%, #FFE082 100%)",
+        color: "var(--note-text)",
+      }}
     >
+      <div className="note-pushpin">
+        <div className="note-pushpin-head" />
+        <div className="note-pushpin-shaft" />
+      </div>
       <Titlebar />
       <div className="flex flex-1 overflow-hidden relative">
         <div className="flex-1 overflow-hidden flex flex-col relative">
@@ -186,6 +192,7 @@ function App() {
         {isOutlineOpen && <OutlinePanel />}
       </div>
       <WordCount />
+      <div className="note-fold-corner" />
     </div>
   );
 }

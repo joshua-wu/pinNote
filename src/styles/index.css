@@ -1,31 +1,19 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 html, body {
   background: transparent;
 }
 
-/* Blue Topaz Dark Theme Variables */
-.dark {
-  --bt-bg-primary: #202020;
-  --bt-bg-secondary: #151515;
-  --bt-bg-tertiary: #2b2b2b;
-  --bt-text-normal: #bdbdbd;
-  --bt-text-muted: #8a8a8a;
-  --bt-accent: hsl(208, 64%, 49%);
-  --bt-interactive: #2b2b2b;
-  --bt-interactive-hover: #373737;
-  --bt-border: #4a4a4a;
-  --bt-code-bg: #1111118c;
-  --bt-code-text: #d58000;
-  --bt-h1: hsl(78, 62%, 47%);
-  --bt-h2: hsl(118, 42%, 49%);
-  --bt-h3: hsl(180, 53%, 48%);
-  --bt-h4: hsl(216, 69%, 68%);
-  --bt-h5: hsl(258, 79%, 77%);
-  --bt-h6: hsl(290, 85%, 81%);
-  --bt-link: hsl(208, 64%, 60%);
-  --bt-blockquote-border: #4a4a4a;
-  --bt-blockquote-text: #8a8a8a;
+/* Sticky Note Theme */
+:root {
+  --note-bg: #FFE082;
+  --note-bg-light: #FFF9C4;
+  --note-bg-titlebar: rgba(255, 255, 255, 0.15);
+  --note-bg-code: rgba(0, 0, 0, 0.06);
+  --note-text: #4E342E;
+  --note-text-secondary: #5D4037;
+  --note-text-muted: #8D6E63;
+  --note-border: rgba(0, 0, 0, 0.08);
+  --note-interactive-hover: rgba(0, 0, 0, 0.06);
+  --note-selection: rgba(139, 90, 43, 0.2);
 }
