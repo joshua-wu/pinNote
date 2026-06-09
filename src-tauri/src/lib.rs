@@ -4,12 +4,26 @@ mod config;
 use commands::{file, wal, window};
 use tauri::menu::{Menu, MenuItem, Submenu};
 use tauri::{Emitter, Manager};
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
+            let shortcut = Shortcut::new(Some(Modifiers::CONTROL), Code::Space);
+            let app_handle = app.handle().clone();
+            app.global_shortcut().on_shortcut(shortcut, move |_, _, _| {
+                if let Some(win) = app_handle.get_webview_window("main") {
+                    if win.is_visible().unwrap_or(false) {
+                        let _ = win.hide();
+                    } else {
+                        let _ = win.show();
+                        let _ = win.set_focus();
+                    }
+                }
+            }).unwrap();
             let menu = Menu::with_items(
                 app,
                 &[
