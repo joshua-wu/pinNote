@@ -54,6 +54,10 @@ class CheckboxWidget extends WidgetType {
   }
 }
 
+const codeBlockLine = Decoration.line({ class: "cm-codeblock" });
+const codeBlockOpen = Decoration.line({ class: "cm-codeblock cm-codeblock-open" });
+const codeBlockClose = Decoration.line({ class: "cm-codeblock cm-codeblock-close" });
+
 function buildDecorations(view: EditorView): DecorationSet {
   const decorations: Range<Decoration>[] = [];
   const cursorLine = view.state.doc.lineAt(view.state.selection.main.head).number;
@@ -65,11 +69,20 @@ function buildDecorations(view: EditorView): DecorationSet {
     const text = line.text;
 
     if (/^```/.test(text)) {
-      inCodeBlock = !inCodeBlock;
+      if (!inCodeBlock) {
+        decorations.push(codeBlockOpen.range(line.from));
+        inCodeBlock = true;
+      } else {
+        decorations.push(codeBlockClose.range(line.from));
+        inCodeBlock = false;
+      }
       continue;
     }
 
-    if (inCodeBlock) continue;
+    if (inCodeBlock) {
+      decorations.push(codeBlockLine.range(line.from));
+      continue;
+    }
 
     if (line.number !== cursorLine) {
       decorateNonCursorLine(text, line.from, decorations);
