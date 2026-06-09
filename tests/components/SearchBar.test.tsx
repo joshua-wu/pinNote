@@ -15,12 +15,12 @@ vi.mock("../../src/stores/appStore", () => ({
 
 describe("SearchBar", () => {
   it("renders search input when open", () => {
-    render(<SearchBar editor={null} />);
+    render(<SearchBar editorView={null} />);
     expect(screen.getByPlaceholderText("Search...")).toBeInTheDocument();
   });
 
   it("shows close button", () => {
-    render(<SearchBar editor={null} />);
+    render(<SearchBar editorView={null} />);
     expect(screen.getByLabelText("Close search")).toBeInTheDocument();
   });
 });

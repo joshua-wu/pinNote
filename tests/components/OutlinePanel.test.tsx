@@ -2,13 +2,18 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { OutlinePanel } from "../../src/components/OutlinePanel";
 
+const mockState = {
+  content: "# Title\n## Section 1\n### Sub\n## Section 2",
+};
+
 vi.mock("../../src/stores/appStore", () => ({
-  useAppStore: (selector: any) => {
-    const state = {
-      content: "<h1>Title</h1><h2>Section 1</h2><h3>Sub</h3><h2>Section 2</h2>",
-    };
-    return selector(state);
-  },
+  useAppStore: Object.assign(
+    (selector: any) => selector(mockState),
+    {
+      getState: () => mockState,
+      subscribe: () => () => {},
+    }
+  ),
 }));
 
 describe("OutlinePanel", () => {

@@ -1,8 +1,20 @@
 import { useMemo, useEffect } from "react";
 import { useAppStore } from "../stores/appStore";
 
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+function stripMarkdown(md: string): string {
+  return md
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\*(.+?)\*/g, "$1")
+    .replace(/~~(.+?)~~/g, "$1")
+    .replace(/`(.+?)`/g, "$1")
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^[-*+]\s+/gm, "")
+    .replace(/^\d+\.\s+/gm, "")
+    .replace(/^>\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function WordCount() {
@@ -11,7 +23,7 @@ export function WordCount() {
   const toggleWordCount = useAppStore((s) => s.toggleWordCount);
 
   const stats = useMemo(() => {
-    const text = stripHtml(content);
+    const text = stripMarkdown(content);
     const words = text ? text.split(/\s+/).length : 0;
     const chars = text.length;
     const readingTime = Math.max(1, Math.ceil(words / 200));

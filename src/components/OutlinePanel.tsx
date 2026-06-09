@@ -1,37 +1,55 @@
-import { useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAppStore } from "../stores/appStore";
 
 interface HeadingItem {
   level: number;
   text: string;
+  line: number;
 }
 
-function parseHeadings(html: string): HeadingItem[] {
+function parseHeadings(content: string): HeadingItem[] {
   const headings: HeadingItem[] = [];
-  const regex = /<h([1-6])[^>]*>(.*?)<\/h[1-6]>/gi;
-  let match;
-  while ((match = regex.exec(html)) !== null) {
-    const level = parseInt(match[1], 10);
-    const text = match[2].replace(/<[^>]+>/g, "").trim();
-    if (text) {
-      headings.push({ level, text });
+  const lines = content.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(/^(#{1,6})\s+(.+)/);
+    if (match) {
+      headings.push({
+        level: match[1].length,
+        text: match[2].trim(),
+        line: i,
+      });
     }
   }
   return headings;
 }
 
 export function OutlinePanel() {
-  const content = useAppStore((s) => s.content);
-  const headings = useMemo(() => parseHeadings(content), [content]);
+  const [headings, setHeadings] = useState<HeadingItem[]>([]);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const scrollToHeading = (text: string, level: number) => {
-    const tag = `h${level}`;
-    const elements = document.querySelectorAll(`.ProseMirror ${tag}`);
-    for (const el of elements) {
-      if (el.textContent?.trim() === text) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
+  useEffect(() => {
+    setHeadings(parseHeadings(useAppStore.getState().content));
+
+    const unsub = useAppStore.subscribe((state, prev) => {
+      if (state.content !== prev.content) {
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => {
+          setHeadings(parseHeadings(state.content));
+        }, 300);
       }
+    });
+    return () => {
+      unsub();
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const scrollToHeading = (line: number) => {
+    const cmElement = document.querySelector(".cm-editor");
+    if (!cmElement) return;
+    const cmLines = cmElement.querySelectorAll(".cm-line");
+    if (cmLines[line]) {
+      cmLines[line].scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
@@ -50,7 +68,7 @@ export function OutlinePanel() {
             {headings.map((h, i) => (
               <li key={`${h.level}-${h.text}-${i}`}>
                 <button
-                  onClick={() => scrollToHeading(h.text, h.level)}
+                  onClick={() => scrollToHeading(h.line)}
                   className="w-full text-left text-sm py-1 px-1 rounded hover:bg-gray-200 dark:hover:bg-[var(--bt-interactive-hover)] transition-colors truncate"
                   style={{ paddingLeft: `${(h.level - 1) * 0.75 + 0.25}rem` }}
                   title={h.text}

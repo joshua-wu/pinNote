@@ -2,7 +2,6 @@ import { useCallback } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { useAppStore } from "../stores/appStore";
 import { readFile, saveFile, walClear } from "../lib/tauriCommands";
-import { markdownToHtml, htmlToMarkdown } from "../lib/markdown";
 
 export function useFileOperations() {
   const handleSaveAs = useCallback(async () => {
@@ -14,8 +13,7 @@ export function useFileOperations() {
     });
     if (selected) {
       const { content } = useAppStore.getState();
-      const markdown = htmlToMarkdown(content);
-      await saveFile(selected, markdown);
+      await saveFile(selected, content);
       useAppStore.getState().setFilePath(selected);
       useAppStore.getState().markClean();
       await walClear().catch(() => {});
@@ -25,8 +23,7 @@ export function useFileOperations() {
   const handleSave = useCallback(async () => {
     const { filePath, content } = useAppStore.getState();
     if (filePath) {
-      const markdown = htmlToMarkdown(content);
-      await saveFile(filePath, markdown);
+      await saveFile(filePath, content);
       useAppStore.getState().markClean();
       await walClear().catch(() => {});
     } else {
@@ -58,10 +55,9 @@ export function useFileOperations() {
     });
     if (selected) {
       const path = typeof selected === "string" ? selected : selected;
-      const markdown = await readFile(path as string);
-      const html = markdownToHtml(markdown);
+      const content = await readFile(path as string);
       useAppStore.getState().setFilePath(path as string);
-      useAppStore.getState().setContent(html);
+      useAppStore.getState().setContent(content);
       useAppStore.getState().markClean();
     }
   }, []);

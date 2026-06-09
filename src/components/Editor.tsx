@@ -1,106 +1,160 @@
 import { useEffect, useRef } from "react";
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Placeholder from "@tiptap/extension-placeholder";
-import TaskList from "@tiptap/extension-task-list";
-import TaskItem from "@tiptap/extension-task-item";
-import Link from "@tiptap/extension-link";
-import Image from "@tiptap/extension-image";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
-import { common, createLowlight } from "lowlight";
+import { EditorView, keymap, placeholder, drawSelection, highlightActiveLine } from "@codemirror/view";
+import { EditorState } from "@codemirror/state";
+import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+import { languages } from "@codemirror/language-data";
+import { defaultKeymap, indentWithTab, history, historyKeymap } from "@codemirror/commands";
+import { syntaxHighlighting, HighlightStyle, bracketMatching } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
+import { searchKeymap } from "@codemirror/search";
 import { useAppStore } from "../stores/appStore";
-import "../styles/editor.css";
+import { livePreviewPlugin } from "../lib/livePreview";
 
-const lowlight = createLowlight(common);
+const blueTopazHighlight = HighlightStyle.define([
+  { tag: tags.heading1, color: "#3a8fff", fontWeight: "700", fontSize: "1.6em" },
+  { tag: tags.heading2, color: "#4caf7c", fontWeight: "600", fontSize: "1.4em" },
+  { tag: tags.heading3, color: "#2bb5a0", fontWeight: "600", fontSize: "1.25em" },
+  { tag: tags.heading4, color: "#8a8a8a", fontWeight: "600", fontSize: "1.1em" },
+  { tag: tags.heading5, color: "#2bb5a0", fontWeight: "600" },
+  { tag: tags.heading6, color: "#9c7cdb", fontWeight: "600" },
+  { tag: tags.strong, color: "#e67e22", fontWeight: "700" },
+  { tag: tags.emphasis, color: "#56c8d8", fontStyle: "italic" },
+  { tag: tags.strikethrough, textDecoration: "line-through" },
+  { tag: tags.link, color: "#3a8fff", textDecoration: "underline" },
+  { tag: tags.url, color: "#3a8fff" },
+  { tag: tags.quote, color: "#8a8a8a", fontStyle: "italic" },
+  { tag: tags.monospace, color: "#e6a855", fontFamily: "'JetBrains Mono', monospace" },
+  { tag: tags.processingInstruction, color: "#8a8a8a" },
+  { tag: tags.keyword, color: "#478fee" },
+  { tag: tags.string, color: "#abd58e" },
+  { tag: tags.comment, color: "#568060" },
+  { tag: tags.function(tags.variableName), color: "#cac685" },
+  { tag: tags.variableName, color: "#db7c84" },
+  { tag: tags.attributeName, color: "#a0c7e9" },
+  { tag: tags.number, color: "#d6b87f" },
+  { tag: tags.typeName, color: "#c594d4" },
+  { tag: tags.operator, color: "#abb2bf" },
+  { tag: tags.punctuation, color: "#abb2bf" },
+  { tag: tags.meta, color: "#a89984" },
+  { tag: tags.contentSeparator, color: "#4a4a4a" },
+  { tag: tags.list, color: "#2bb5a0" },
+]);
+
+const blueTopazTheme = EditorView.theme({
+  "&": {
+    backgroundColor: "transparent",
+    color: "#bdbdbd",
+    height: "100%",
+  },
+  ".cm-content": {
+    padding: "1rem",
+    caretColor: "#bdbdbd",
+    fontFamily: "inherit",
+  },
+  ".cm-cursor": {
+    borderLeftColor: "#bdbdbd",
+  },
+  ".cm-activeLine": {
+    backgroundColor: "rgba(255, 255, 255, 0.03)",
+  },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
+    backgroundColor: "rgba(71, 143, 238, 0.25) !important",
+  },
+  ".cm-gutters": {
+    display: "none",
+  },
+  ".cm-scroller": {
+    overflow: "auto",
+    fontFamily: "inherit",
+  },
+  "&.cm-focused": {
+    outline: "none",
+  },
+  ".cm-line": {
+    padding: "0 0",
+  },
+}, { dark: true });
 
 interface EditorProps {
-  onEditorReady?: (editor: any) => void;
+  onViewReady?: (view: EditorView) => void;
 }
 
-export function Editor({ onEditorReady }: EditorProps) {
-  const setContent = useAppStore((s) => s.setContent);
+export function Editor({ onViewReady }: EditorProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const isInternalUpdate = useRef(false);
   const fontSize = useAppStore((s) => s.fontSize);
   const lineSpacing = useAppStore((s) => s.lineSpacing);
-  const isInternalUpdate = useRef(false);
-
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        codeBlock: false,
-        link: false,
-      }),
-      Placeholder.configure({
-        placeholder: "Start writing...",
-      }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Link.configure({
-        autolink: true,
-        openOnClick: false,
-        HTMLAttributes: {
-          rel: "noopener noreferrer",
-          target: null,
-        },
-      }),
-      Image,
-      CodeBlockLowlight.configure({ lowlight }),
-    ],
-    content: "",
-    onUpdate: ({ editor }) => {
-      isInternalUpdate.current = true;
-      setContent(editor.getHTML());
-    },
-    editorProps: {
-      attributes: {
-        class: "outline-none min-h-full",
-      },
-      handleClick: (_view, _pos, event) => {
-        if (event.metaKey || event.ctrlKey) {
-          const link = (event.target as HTMLElement).closest("a");
-          if (link) {
-            const href = link.getAttribute("href");
-            if (href) {
-              window.open(href, "_blank");
-              return true;
-            }
-          }
-        }
-        return false;
-      },
-    },
-  });
 
   useEffect(() => {
-    if (editor && onEditorReady) {
-      onEditorReady(editor);
-    }
-  }, [editor, onEditorReady]);
+    if (!containerRef.current) return;
+
+    const updateListener = EditorView.updateListener.of((update) => {
+      if (update.docChanged) {
+        isInternalUpdate.current = true;
+        useAppStore.getState().setContent(update.state.doc.toString());
+      }
+    });
+
+    const state = EditorState.create({
+      doc: useAppStore.getState().content,
+      extensions: [
+        blueTopazTheme,
+        syntaxHighlighting(blueTopazHighlight),
+        markdown({ base: markdownLanguage, codeLanguages: languages }),
+        history(),
+        drawSelection(),
+        highlightActiveLine(),
+        bracketMatching(),
+        placeholder("Start writing..."),
+        keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
+        updateListener,
+        EditorView.lineWrapping,
+        livePreviewPlugin,
+      ],
+    });
+
+    const view = new EditorView({
+      state,
+      parent: containerRef.current,
+    });
+
+    viewRef.current = view;
+    if (onViewReady) onViewReady(view);
+
+    return () => {
+      view.destroy();
+      viewRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
-    if (!editor) return;
+    const view = viewRef.current;
+    if (!view) return;
     const unsub = useAppStore.subscribe((state, prev) => {
       if (state.content !== prev.content) {
         if (isInternalUpdate.current) {
           isInternalUpdate.current = false;
           return;
         }
-        if (editor.getHTML() === state.content) return;
-        editor.commands.setContent(state.content);
+        const currentDoc = view.state.doc.toString();
+        if (currentDoc === state.content) return;
+        view.dispatch({
+          changes: { from: 0, to: currentDoc.length, insert: state.content },
+        });
       }
     });
     return unsub;
-  }, [editor]);
+  }, []);
 
   return (
-    <div className="flex-1 overflow-y-auto">
-      <EditorContent
-        editor={editor}
-        className="h-full"
-        style={{
-          fontSize: `${fontSize}px`,
-          lineHeight: `${lineSpacing}`,
-        }}
-      />
-    </div>
+    <div
+      ref={containerRef}
+      className="flex-1 overflow-hidden"
+      style={{
+        fontSize: `${fontSize}px`,
+        lineHeight: `${lineSpacing}`,
+      }}
+    />
   );
 }

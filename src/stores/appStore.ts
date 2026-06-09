@@ -39,7 +39,7 @@ export const useAppStore = create<AppState>()((set) => ({
   isDirty: false,
   isPinned: false,
   isOutlineOpen: false,
-  theme: "system" as Theme,
+  theme: "dark" as Theme,
   isSearchOpen: false,
   isReplaceOpen: false,
   isWordCountVisible: false,
