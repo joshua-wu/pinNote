@@ -10,3 +10,4 @@
 | [6](6-blue-topaz-theme-and-icon.md) | 2026-06-09 | Add Blue Topaz dark theme (colored headings, Obsidian palette) and custom pin/thumbtack app icon |
 | [7](7-ux-polish-highlights-links-layout-transparency.md) | 2026-06-09 | UX polish: code syntax highlighting, Cmd+click links, flickering fix, compact layout with menu options, rounded corners, window transparency |
 | [8](8-codemirror-live-preview.md) | 2026-06-09 | Replace TipTap with CodeMirror 6: raw markdown editor with Typora-like live preview, Blue Topaz colors, reactive outline panel |
+| [9](9-sticky-note-style.md) | 2026-06-09 | Transform app into classic light yellow sticky note style with pushpin decoration, folded corner, warm brown palette, and simplified titlebar |
