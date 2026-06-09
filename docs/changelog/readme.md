@@ -8,3 +8,4 @@
 | [4](4-add-comprehensive-tests.md) | 2026-06-09 | Add 76 new tests (28→104 total): markdown conversion, store interactions, keyboard shortcuts, WordCount HTML stripping accuracy |
 | [5](5-fix-ux-issues.md) | 2026-06-09 | Fix UX: markdown styling (Tailwind preflight override), window drag permission, traffic light close button, Cmd+Q quit handler |
 | [6](6-blue-topaz-theme-and-icon.md) | 2026-06-09 | Add Blue Topaz dark theme (colored headings, Obsidian palette) and custom pin/thumbtack app icon |
+| [7](7-ux-polish-highlights-links-layout-transparency.md) | 2026-06-09 | UX polish: code syntax highlighting, Cmd+click links, flickering fix, compact layout with menu options, rounded corners, window transparency |
