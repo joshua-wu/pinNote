@@ -2,12 +2,44 @@
   height: 100%;
 }
 
+/* Dark scrollbar */
+.cm-editor .cm-scroller::-webkit-scrollbar {
+  width: 6px;
+}
+.cm-editor .cm-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cm-editor .cm-scroller::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+.cm-editor .cm-scroller::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
 .cm-editor .cm-placeholder {
   color: #adb5bd;
 }
 
 .dark .cm-editor .cm-placeholder {
   color: var(--bt-text-muted);
+}
+
+/* Code block background - targets CM6 markdown code blocks */
+.cm-editor .HyperMD-codeblock {
+  background-color: #1a1a1a !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+.cm-editor .HyperMD-codeblock-begin {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  padding-top: 0.5rem !important;
+}
+.cm-editor .HyperMD-codeblock-end {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  padding-bottom: 0.5rem !important;
 }
 
 /* Live Preview: rendered heading styles */
