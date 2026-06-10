@@ -14,3 +14,4 @@
 | [10](10-ui-polish.md) | 2026-06-09 | UI polish: 📌 emoji pin toggle, bordered inline code, centered pushpin in app icon |
 | [11](11-fix-code-rendering.md) | 2026-06-09 | Fix code block rendering: skip live preview inside fenced blocks, tighten inline code box, remove unused pushpin CSS, re-center dock icon |
 | [12](12-fix-new-file-menu.md) | 2026-06-10 | Fix "New File" not working (setContent no-op guard), add 6 missing menu event handlers, replace window.confirm with native dialog |
+| [13](13-fix-emacs-clipboard.md) | 2026-06-10 | Fix Emacs keybindings (Ctrl+N no longer hijacked) and Cmd+C/V clipboard (PredefinedMenuItem), add Ctrl+U kill-to-line-start |
