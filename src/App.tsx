@@ -115,6 +115,30 @@ function App() {
         case "quit":
           window.close();
           break;
+        case "find":
+          store.toggleSearch();
+          break;
+        case "replace":
+          store.toggleReplace();
+          break;
+        case "always_on_top": {
+          const willBePinned = !store.isPinned;
+          store.togglePin();
+          setAlwaysOnTop(willBePinned).catch(() => {});
+          persistConfig();
+          break;
+        }
+        case "outline":
+          store.toggleOutline();
+          break;
+        case "word_count":
+          store.toggleWordCount();
+          break;
+        case "toggle_theme": {
+          const next = store.theme === "dark" ? "light" : store.theme === "light" ? "system" : "dark";
+          store.setTheme(next as "system" | "light" | "dark");
+          break;
+        }
         case "font_small":
           store.setFontSize(13);
           persistConfig();

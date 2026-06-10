@@ -53,7 +53,8 @@ export const useAppStore = create<AppState>()((set) => ({
       fileName: filePath ? filePath.split("/").pop() || "Untitled" : "Untitled",
     }),
 
-  setContent: (content) => set({ content, isDirty: true }),
+  setContent: (content) =>
+    set((s) => (s.content === content ? {} : { content, isDirty: true })),
 
   markClean: () => set({ isDirty: false }),
 

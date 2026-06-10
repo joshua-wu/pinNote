@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { open, save } from "@tauri-apps/plugin-dialog";
+import { open, save, ask } from "@tauri-apps/plugin-dialog";
 import { useAppStore } from "../stores/appStore";
 import { readFile, saveFile, walClear } from "../lib/tauriCommands";
 
@@ -34,8 +34,9 @@ export function useFileOperations() {
   const handleNew = useCallback(async () => {
     const { isDirty } = useAppStore.getState();
     if (isDirty) {
-      const shouldSave = window.confirm(
+      const shouldSave = await ask(
         "You have unsaved changes. Save before creating a new file?",
+        { title: "pinNote", kind: "warning" },
       );
       if (shouldSave) {
         await handleSave();
