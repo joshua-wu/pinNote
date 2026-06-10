@@ -2,7 +2,7 @@ mod commands;
 mod config;
 
 use commands::{file, wal, window};
-use tauri::menu::{Menu, MenuItem, Submenu};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{Emitter, Manager};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut};
 
@@ -58,17 +58,14 @@ pub fn run() {
                         "Edit",
                         true,
                         &[
-                            &MenuItem::with_id(app, "undo", "Undo", true, Some("CmdOrCtrl+Z"))?,
-                            &MenuItem::with_id(
-                                app,
-                                "redo",
-                                "Redo",
-                                true,
-                                Some("CmdOrCtrl+Shift+Z"),
-                            )?,
-                            &MenuItem::with_id(app, "cut", "Cut", true, Some("CmdOrCtrl+X"))?,
-                            &MenuItem::with_id(app, "copy", "Copy", true, Some("CmdOrCtrl+C"))?,
-                            &MenuItem::with_id(app, "paste", "Paste", true, Some("CmdOrCtrl+V"))?,
+                            &PredefinedMenuItem::undo(app, Some("Undo"))?,
+                            &PredefinedMenuItem::redo(app, Some("Redo"))?,
+                            &PredefinedMenuItem::separator(app)?,
+                            &PredefinedMenuItem::cut(app, Some("Cut"))?,
+                            &PredefinedMenuItem::copy(app, Some("Copy"))?,
+                            &PredefinedMenuItem::paste(app, Some("Paste"))?,
+                            &PredefinedMenuItem::select_all(app, Some("Select All"))?,
+                            &PredefinedMenuItem::separator(app)?,
                             &MenuItem::with_id(app, "find", "Find", true, Some("CmdOrCtrl+F"))?,
                             &MenuItem::with_id(
                                 app,

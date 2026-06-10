@@ -115,7 +115,22 @@ export function Editor({ onViewReady }: EditorProps) {
         bracketMatching(),
         placeholder("Start writing..."),
         emacs(),
-        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+        keymap.of([
+          {
+            key: "Ctrl-u",
+            run: (view) => {
+              const { head } = view.state.selection.main;
+              const line = view.state.doc.lineAt(head);
+              if (head > line.from) {
+                view.dispatch({ changes: { from: line.from, to: head } });
+              }
+              return true;
+            },
+          },
+          ...defaultKeymap,
+          ...historyKeymap,
+          indentWithTab,
+        ]),
         updateListener,
         EditorView.lineWrapping,
         livePreviewPlugin,

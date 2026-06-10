@@ -20,10 +20,8 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const meta = e.metaKey || e.ctrlKey;
+      if (!e.metaKey) return;
       const shift = e.shiftKey;
-
-      if (!meta) return;
 
       if (shift) {
         switch (e.key.toUpperCase()) {

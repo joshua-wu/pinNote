@@ -60,6 +60,18 @@ function fireKey(key: string, meta = true, shift = false) {
   );
 }
 
+function fireCtrlKey(key: string) {
+  window.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key,
+      metaKey: false,
+      ctrlKey: true,
+      shiftKey: false,
+      bubbles: true,
+    }),
+  );
+}
+
 describe("useKeyboardShortcuts", () => {
   const handlers = {
     onNew: vi.fn(),
@@ -170,5 +182,37 @@ describe("useKeyboardShortcuts", () => {
     const { unmount } = renderHook(() => useKeyboardShortcuts(handlers));
     unmount();
     expect(removeSpy).toHaveBeenCalledWith("keydown", expect.any(Function));
+  });
+
+  describe("Emacs keybinding compatibility (Ctrl keys must not trigger app shortcuts)", () => {
+    it("Ctrl+N does NOT trigger onNew (reserved for Emacs next-line)", () => {
+      renderHook(() => useKeyboardShortcuts(handlers));
+      fireCtrlKey("n");
+      expect(handlers.onNew).not.toHaveBeenCalled();
+    });
+
+    it("Ctrl+O does NOT trigger onOpen (reserved for Emacs open-line)", () => {
+      renderHook(() => useKeyboardShortcuts(handlers));
+      fireCtrlKey("o");
+      expect(handlers.onOpen).not.toHaveBeenCalled();
+    });
+
+    it("Ctrl+S does NOT trigger onSave (reserved for Emacs isearch)", () => {
+      renderHook(() => useKeyboardShortcuts(handlers));
+      fireCtrlKey("s");
+      expect(handlers.onSave).not.toHaveBeenCalled();
+    });
+
+    it("Ctrl+F does NOT trigger toggleSearch (reserved for Emacs forward-char)", () => {
+      renderHook(() => useKeyboardShortcuts(handlers));
+      fireCtrlKey("f");
+      expect(mockToggleSearch).not.toHaveBeenCalled();
+    });
+
+    it("Cmd+N still triggers onNew", () => {
+      renderHook(() => useKeyboardShortcuts(handlers));
+      fireKey("N");
+      expect(handlers.onNew).toHaveBeenCalledOnce();
+    });
   });
 });
