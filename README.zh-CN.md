@@ -1,8 +1,21 @@
-# pinNote
+<p align="center">
+  <img src="assets/icon.png" width="128" height="128" alt="pinNote 图标">
+</p>
 
-一款极简的 macOS 常驻置顶便签应用，支持类 Typora 的 Markdown 实时预览。
+<h1 align="center">pinNote</h1>
 
-基于 **Tauri v2** + **React** + **CodeMirror 6** 构建。
+<p align="center">
+  一款极简的 macOS 常驻置顶便签应用，支持类 Typora 的 Markdown 实时预览。<br>
+  基于 <b>Tauri v2</b> + <b>React</b> + <b>CodeMirror 6</b> 构建。
+</p>
+
+<p align="center">
+  <a href="https://github.com/joshua-wu/pinNote/releases/latest">下载 DMG</a>
+</p>
+
+<p align="center">
+  <img src="assets/screenshot.png" width="480" alt="pinNote 截图">
+</p>
 
 ## 功能特性
 

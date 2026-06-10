@@ -1,8 +1,21 @@
-# pinNote
+<p align="center">
+  <img src="assets/icon.png" width="128" height="128" alt="pinNote icon">
+</p>
 
-A minimal, always-on-top sticky note app for macOS with Typora-like live markdown preview.
+<h1 align="center">pinNote</h1>
 
-Built with **Tauri v2** + **React** + **CodeMirror 6**.
+<p align="center">
+  A minimal, always-on-top sticky note app for macOS with Typora-like live markdown preview.<br>
+  Built with <b>Tauri v2</b> + <b>React</b> + <b>CodeMirror 6</b>.
+</p>
+
+<p align="center">
+  <a href="https://github.com/joshua-wu/pinNote/releases/latest">Download DMG</a>
+</p>
+
+<p align="center">
+  <img src="assets/screenshot.png" width="480" alt="pinNote screenshot">
+</p>
 
 ## Features
 
