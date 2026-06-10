@@ -58,9 +58,13 @@ const codeBlockLine = Decoration.line({ class: "cm-codeblock" });
 const codeBlockOpen = Decoration.line({ class: "cm-codeblock cm-codeblock-open" });
 const codeBlockClose = Decoration.line({ class: "cm-codeblock cm-codeblock-close" });
 
+function cursorWithin(cursorPos: number, from: number, to: number): boolean {
+  return cursorPos >= from && cursorPos <= to;
+}
+
 function buildDecorations(view: EditorView): DecorationSet {
   const decorations: Range<Decoration>[] = [];
-  const cursorLine = view.state.doc.lineAt(view.state.selection.main.head).number;
+  const cursorPos = view.state.selection.main.head;
   let inCodeBlock = false;
 
   const doc = view.state.doc;
@@ -84,30 +88,34 @@ function buildDecorations(view: EditorView): DecorationSet {
       continue;
     }
 
-    if (line.number !== cursorLine) {
-      decorateNonCursorLine(text, line.from, decorations);
-    }
+    decorateLine(text, line.from, decorations, cursorPos);
   }
 
   return RangeSet.of(decorations, true);
 }
 
-function decorateNonCursorLine(
+function decorateLine(
   text: string,
   lineFrom: number,
-  decorations: Range<Decoration>[]
+  decorations: Range<Decoration>[],
+  cursorPos: number
 ) {
+  const lineEnd = lineFrom + text.length;
+
   // Headings: hide `# ` prefix
   const headingMatch = text.match(/^(#{1,6})\s/);
   if (headingMatch) {
     const level = headingMatch[1].length;
-    decorations.push(
-      Decoration.replace({}).range(lineFrom, lineFrom + headingMatch[0].length)
-    );
+    const prefixEnd = lineFrom + headingMatch[0].length;
+    if (!cursorWithin(cursorPos, lineFrom, lineEnd)) {
+      decorations.push(
+        Decoration.replace({}).range(lineFrom, prefixEnd)
+      );
+    }
     decorations.push(
       Decoration.mark({ class: `cm-rendered-h${level}` }).range(
-        lineFrom + headingMatch[0].length,
-        lineFrom + text.length
+        prefixEnd,
+        lineEnd
       )
     );
     return;
@@ -117,13 +125,18 @@ function decorateNonCursorLine(
   const checkboxMatch = text.match(/^(\s*)-\s\[([ x])\]\s/);
   if (checkboxMatch) {
     const checked = checkboxMatch[2] === "x";
+    const indent = checkboxMatch[1]?.length || 0;
+    const markerStart = lineFrom + indent;
     const markerEnd = lineFrom + checkboxMatch[0].length;
-    decorations.push(
-      Decoration.replace({ widget: new CheckboxWidget(checked) }).range(
-        lineFrom + (checkboxMatch[1]?.length || 0),
-        markerEnd
-      )
-    );
+    if (!cursorWithin(cursorPos, markerStart, markerEnd)) {
+      decorations.push(
+        Decoration.replace({ widget: new CheckboxWidget(checked) }).range(
+          markerStart,
+          markerEnd
+        )
+      );
+    }
+    decorateInline(text, lineFrom, decorations, cursorPos);
     return;
   }
 
@@ -131,57 +144,63 @@ function decorateNonCursorLine(
   const listMatch = text.match(/^(\s*)[-*]\s/);
   if (listMatch) {
     const indent = listMatch[1]?.length || 0;
-    decorations.push(
-      Decoration.replace({ widget: new BulletWidget() }).range(
-        lineFrom + indent,
-        lineFrom + indent + 2
-      )
-    );
+    const bulletStart = lineFrom + indent;
+    const bulletEnd = bulletStart + 2;
+    if (!cursorWithin(cursorPos, bulletStart, bulletEnd)) {
+      decorations.push(
+        Decoration.replace({ widget: new BulletWidget() }).range(
+          bulletStart,
+          bulletEnd
+        )
+      );
+    }
   }
 
   // Blockquote: hide `> ` prefix
   const quoteMatch = text.match(/^>\s/);
   if (quoteMatch) {
-    decorations.push(
-      Decoration.replace({}).range(lineFrom, lineFrom + 2)
-    );
+    if (!cursorWithin(cursorPos, lineFrom, lineFrom + 2)) {
+      decorations.push(
+        Decoration.replace({}).range(lineFrom, lineFrom + 2)
+      );
+    }
     decorations.push(
       Decoration.mark({ class: "cm-rendered-blockquote" }).range(
         lineFrom + 2,
-        lineFrom + text.length
+        lineEnd
       )
     );
     return;
   }
 
-  // Inline formatting (process on non-heading, non-quote lines too)
-  decorateInline(text, lineFrom, decorations);
+  decorateInline(text, lineFrom, decorations, cursorPos);
 }
 
 function decorateInline(
   text: string,
   lineFrom: number,
-  decorations: Range<Decoration>[]
+  decorations: Range<Decoration>[],
+  cursorPos: number
 ) {
+  let match;
+
   // Bold: **text**
   const boldRegex = /\*\*(.+?)\*\*/g;
-  let match;
   while ((match = boldRegex.exec(text)) !== null) {
     const start = lineFrom + match.index;
-    // Hide opening **
+    const end = start + match[0].length;
+    if (cursorWithin(cursorPos, start, end)) continue;
     decorations.push(Decoration.replace({}).range(start, start + 2));
-    // Mark content as bold
     decorations.push(
       Decoration.mark({ class: "cm-rendered-bold" }).range(
         start + 2,
         start + 2 + match[1].length
       )
     );
-    // Hide closing **
     decorations.push(
       Decoration.replace({}).range(
         start + 2 + match[1].length,
-        start + 2 + match[1].length + 2
+        end
       )
     );
   }
@@ -190,6 +209,8 @@ function decorateInline(
   const italicRegex = /(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g;
   while ((match = italicRegex.exec(text)) !== null) {
     const start = lineFrom + match.index;
+    const end = start + match[0].length;
+    if (cursorWithin(cursorPos, start, end)) continue;
     decorations.push(Decoration.replace({}).range(start, start + 1));
     decorations.push(
       Decoration.mark({ class: "cm-rendered-italic" }).range(
@@ -200,7 +221,7 @@ function decorateInline(
     decorations.push(
       Decoration.replace({}).range(
         start + 1 + match[1].length,
-        start + 1 + match[1].length + 1
+        end
       )
     );
   }
@@ -209,6 +230,8 @@ function decorateInline(
   const strikeRegex = /~~(.+?)~~/g;
   while ((match = strikeRegex.exec(text)) !== null) {
     const start = lineFrom + match.index;
+    const end = start + match[0].length;
+    if (cursorWithin(cursorPos, start, end)) continue;
     decorations.push(Decoration.replace({}).range(start, start + 2));
     decorations.push(
       Decoration.mark({ class: "cm-rendered-strikethrough" }).range(
@@ -219,7 +242,7 @@ function decorateInline(
     decorations.push(
       Decoration.replace({}).range(
         start + 2 + match[1].length,
-        start + 2 + match[1].length + 2
+        end
       )
     );
   }
@@ -228,6 +251,8 @@ function decorateInline(
   const codeRegex = /`([^`]+)`/g;
   while ((match = codeRegex.exec(text)) !== null) {
     const start = lineFrom + match.index;
+    const end = start + match[0].length;
+    if (cursorWithin(cursorPos, start, end)) continue;
     decorations.push(Decoration.replace({}).range(start, start + 1));
     decorations.push(
       Decoration.mark({ class: "cm-rendered-code" }).range(
@@ -238,31 +263,29 @@ function decorateInline(
     decorations.push(
       Decoration.replace({}).range(
         start + 1 + match[1].length,
-        start + 1 + match[1].length + 1
+        end
       )
     );
   }
 
-  // Links: [text](url) → show text only, styled
+  // Links: [text](url)
   const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
   while ((match = linkRegex.exec(text)) !== null) {
     const start = lineFrom + match.index;
+    const end = start + match[0].length;
     const linkText = match[1];
-    const fullLen = match[0].length;
-    // Hide `[`
+    if (cursorWithin(cursorPos, start, end)) continue;
     decorations.push(Decoration.replace({}).range(start, start + 1));
-    // Style link text
     decorations.push(
       Decoration.mark({ class: "cm-rendered-link" }).range(
         start + 1,
         start + 1 + linkText.length
       )
     );
-    // Hide `](url)`
     decorations.push(
       Decoration.replace({}).range(
         start + 1 + linkText.length,
-        start + fullLen
+        end
       )
     );
   }
@@ -271,11 +294,12 @@ function decorateInline(
   const inlineMathRegex = /(?<!\$)\$(?!\$)([^$\n]+?)\$(?!\$)/g;
   while ((match = inlineMathRegex.exec(text)) !== null) {
     const start = lineFrom + match.index;
-    const fullLen = match[0].length;
+    const end = start + match[0].length;
+    if (cursorWithin(cursorPos, start, end)) continue;
     decorations.push(
       Decoration.replace({ widget: new MathWidget(match[1], false) }).range(
         start,
-        start + fullLen
+        end
       )
     );
   }
@@ -284,11 +308,12 @@ function decorateInline(
   const blockMathRegex = /\$\$(.+?)\$\$/g;
   while ((match = blockMathRegex.exec(text)) !== null) {
     const start = lineFrom + match.index;
-    const fullLen = match[0].length;
+    const end = start + match[0].length;
+    if (cursorWithin(cursorPos, start, end)) continue;
     decorations.push(
       Decoration.replace({ widget: new MathWidget(match[1], true) }).range(
         start,
-        start + fullLen
+        end
       )
     );
   }
