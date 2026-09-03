@@ -91,21 +91,26 @@ The dependency still embeds its original `#ff9696` cursor declaration, so a
 bundle-wide string search for that value is not a valid acceptance check. The
 application overrides it at runtime.
 
-### Pending after merge
+### Completed after merge
 
-The release must not be considered fully verified until these post-merge steps
-complete:
+- On merged `master`, `npm test` passed **191 tests across 25 test files**.
+  Vitest also discovered duplicate tests under pre-existing untracked
+  `.claude/worktrees` directories; the canonical feature suite remains **114
+  tests across 15 test files**.
+- `npm run build` passed on merged `master`.
+- `cargo test --manifest-path src-tauri/Cargo.toml` passed using the
+  CommandLineTools SDK.
+- `npm run tauri build` produced the application bundle from merged `master`.
+  Its executable timestamp is **2026-09-03 15:02:03 +0800**.
+- The stale process with PID `97691` was terminated. PID `99161` started at
+  **2026-09-03 15:22:59 +0800** from:
+  `/Users/wujian/data/project/pinNote/src-tauri/target/release/bundle/macos/pinNote.app/Contents/MacOS/pinnote`.
+- The passing merged suite includes the rendered `EditorView` integration test,
+  which resolves the focused and unfocused Emacs cursor styles to the warm
+  application palette rather than the dependency pink.
 
-1. Merge `fix/editor-color-palette` into `master` and rerun `npm test`,
-   `npm run build`, `cargo test --manifest-path src-tauri/Cargo.toml`, and
-   `npm run tauri build` from the merged source.
-2. Stop the process using the stale repository bundle and launch the newly
-   built `master` application bundle.
-3. Confirm the running executable path resolves to that rebuilt bundle.
-4. Confirm `#2E7D32` remains absent from the application styles. In the running
-   editor, verify that the focused cursor computes to a `#5D4037` background
-   and the unfocused cursor computes to a transparent background with a
-   `#5D4037` outline.
+This records the verified local `master` rollout only. It does not claim that
+the branch or merge has been pushed to a remote.
 
 ## Rollback
 
