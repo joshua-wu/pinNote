@@ -17,3 +17,4 @@
 | [13](13-fix-emacs-clipboard.md) | 2026-06-10 | Fix Emacs keybindings (Ctrl+N no longer hijacked) and Cmd+C/V clipboard (PredefinedMenuItem), add Ctrl+U kill-to-line-start |
 | [14](14-typora-live-preview.md) | 2026-06-10 | Typora-style granular live preview: render cursor line, only reveal raw syntax for the specific element under cursor |
 | [15](15-color-indent-tab.md) | 2026-07-09 | Remove green fonts (warm palette), default Tab and indentation to 4 spaces, extract testable editorConfig module (109 tests) |
+| [16](16-editor-color-palette-fix.md) | 2026-09-03 | Restore warm-brown list prose, replace the pink Emacs cursor, strengthen selection visibility, and rebuild the macOS app |
