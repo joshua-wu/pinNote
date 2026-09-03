@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tags } from "@lezer/highlight";
 import {
   TAB_SIZE,
   INDENT_UNIT,
@@ -45,4 +46,12 @@ describe("syntax palette has no green", () => {
       .filter((c) => isGreenHue(c));
     expect(greens).toEqual([]);
   });
+});
+
+it("does not color the whole list-item range", () => {
+  const listStyles = syntaxColorSpec.filter((spec) => {
+    const specTags = Array.isArray(spec.tag) ? spec.tag : [spec.tag];
+    return specTags.includes(tags.list);
+  });
+  expect(listStyles).toEqual([]);
 });
