@@ -77,30 +77,47 @@ intended reasons:
   is transparent with a `#5D4037` outline, and neither state resolves to the
   dependency pink.
 
-## Release Verification Procedure (Pending)
+## Release Verification
 
-Rust/Tauri release verification is still pending at the time of authoring. The
-release must not be considered verified until all of these steps complete:
+### Completed on the feature branch
 
-1. Run `cargo test --manifest-path src-tauri/Cargo.toml`.
-2. Run `npm run tauri build` and confirm a newly timestamped
-   `src-tauri/target/release/bundle/macos/pinNote.app` is produced.
-3. Merge `fix/editor-color-palette` into `master` and rerun `npm test`,
-   `npm run build`, the Cargo tests, and the Tauri release build from the merged
-   source.
-4. Stop the process using the stale repository bundle and launch the newly
-   built application.
-5. Confirm the running executable resolves to the rebuilt bundle and that its
-   application assets do not contain the obsolete `#2E7D32` list green or
-   dependency `#ff9696` cursor pink.
+- `cargo test --manifest-path src-tauri/Cargo.toml` passed.
+- `npm run tauri build` succeeded and produced
+  `src-tauri/target/release/bundle/macos/pinNote.app` with timestamp
+  **2026-09-03 14:32:19 +0800**.
+- The application styles contain no `#2E7D32` definition.
+
+The dependency still embeds its original `#ff9696` cursor declaration, so a
+bundle-wide string search for that value is not a valid acceptance check. The
+application overrides it at runtime.
+
+### Pending after merge
+
+The release must not be considered fully verified until these post-merge steps
+complete:
+
+1. Merge `fix/editor-color-palette` into `master` and rerun `npm test`,
+   `npm run build`, `cargo test --manifest-path src-tauri/Cargo.toml`, and
+   `npm run tauri build` from the merged source.
+2. Stop the process using the stale repository bundle and launch the newly
+   built `master` application bundle.
+3. Confirm the running executable path resolves to that rebuilt bundle.
+4. Confirm `#2E7D32` remains absent from the application styles. In the running
+   editor, verify that the focused cursor computes to a `#5D4037` background
+   and the unfocused cursor computes to a transparent background with a
+   `#5D4037` outline.
 
 ## Rollback
 
 No persisted configuration or data migration is involved. Before integration,
-revert `00e2aa3` and `0e27138` (newest first), then rebuild and relaunch the
-previous application bundle. After integration, revert the feature merge commit
-instead. Reverting restores the former list and cursor styles, so the original
-visual defects will also return.
+revert the implementation and test commits (`00e2aa3` and `0e27138`, newest
+first) and all associated documentation commits. This includes the
+specification and plan commits (`b5945ba`, `10706d5`, and `829bd64`), the
+original changelog commit (`df0abfa`), and this verification-update commit.
+After integration, revert the feature merge commit instead so code, tests, and
+documentation roll back together. Then rebuild and relaunch the previous
+application bundle. Reverting restores the former list and cursor styles, so
+the original visual defects will also return.
 
 ## Files Changed
 
