@@ -19,17 +19,17 @@ const stickyNoteTheme = EditorView.theme({
   },
   ".cm-content": {
     padding: "1rem",
-    caretColor: "#5D4037",
+    caretColor: "var(--note-cursor)",
     fontFamily: "inherit",
   },
   ".cm-cursor": {
-    borderLeftColor: "#5D4037",
+    borderLeftColor: "var(--note-cursor)",
   },
   ".cm-activeLine": {
-    backgroundColor: "rgba(0, 0, 0, 0.03)",
+    backgroundColor: "var(--note-active-line)",
   },
   ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-    backgroundColor: "rgba(139, 90, 43, 0.2) !important",
+    backgroundColor: "var(--note-selection) !important",
   },
   ".cm-gutters": {
     display: "none",

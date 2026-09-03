@@ -40,7 +40,6 @@ export const syntaxColorSpec = [
   { tag: tags.punctuation, color: "#5D4037" },
   { tag: tags.meta, color: "#8D6E63" },
   { tag: tags.contentSeparator, color: "#D7CCC8" },
-  { tag: tags.list, color: "#8D6E63" },
 ];
 
 export const stickyNoteHighlight = HighlightStyle.define(syntaxColorSpec);

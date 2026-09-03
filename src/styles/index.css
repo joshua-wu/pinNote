@@ -13,7 +13,10 @@ html, body {
   --note-text: #4E342E;
   --note-text-secondary: #5D4037;
   --note-text-muted: #8D6E63;
+  --note-cursor: #5D4037;
+  --note-cursor-text: #FFF9C4;
+  --note-active-line: rgba(93, 64, 55, 0.06);
   --note-border: rgba(0, 0, 0, 0.08);
   --note-interactive-hover: rgba(0, 0, 0, 0.06);
-  --note-selection: rgba(139, 90, 43, 0.2);
+  --note-selection: rgba(93, 64, 55, 0.28);
 }
