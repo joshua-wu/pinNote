@@ -49,4 +49,14 @@ describe("editor interaction palette", () => {
 
     expect(editorCss.toLowerCase()).not.toContain("#ff9696");
   });
+
+  it("preserves transparent text for a focused partial fat cursor", () => {
+    const partialFocusedRule = extractRuleBlock(
+      editorCss,
+      '.cm-editor.cm-focused .cm-fat-cursor[style*="color: transparent"]',
+    );
+
+    expect(partialFocusedRule).toBeDefined();
+    expect(partialFocusedRule).toContain("color: transparent !important;");
+  });
 });

@@ -8,10 +8,14 @@
   color: var(--note-cursor-text) !important;
   outline: none !important;
 }
+.cm-editor.cm-focused .cm-fat-cursor[style*="color: transparent"] {
+  color: transparent !important;
+}
 .cm-editor:not(.cm-focused) .cm-fat-cursor {
   background: transparent !important;
   color: transparent !important;
   outline: 1px solid var(--note-cursor) !important;
+  outline-color: var(--note-cursor) !important;
 }
 
 /* Scrollbar */
