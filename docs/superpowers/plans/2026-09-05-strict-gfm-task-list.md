@@ -30,9 +30,18 @@
 Create the test file with imports for `markdown`, `markdownLanguage`,
 `EditorState`, `EditorView`, `afterEach`, `describe`, `expect`, and `it`. Track
 created views and hosts, and construct each editor with the cursor outside task
-markup:
+markup. Keep the original document so every behavior test can prove decoration
+does not rewrite Markdown:
 
 ```ts
+const views: EditorView[] = [];
+const hosts: HTMLElement[] = [];
+
+afterEach(() => {
+  views.splice(0).forEach((view) => view.destroy());
+  hosts.splice(0).forEach((host) => host.remove());
+});
+
 function mountEditor(doc: string, anchor = doc.length): EditorView {
   const host = document.createElement("div");
   document.body.append(host);
@@ -50,6 +59,7 @@ function mountEditor(doc: string, anchor = doc.length): EditorView {
     parent: host,
   });
   views.push(view);
+  expect(view.state.doc.toString()).toBe(doc);
   return view;
 }
 ```
@@ -74,15 +84,71 @@ expect(widgets.map((widget) => widget.textContent)).toEqual([
 ]);
 ```
 
-Also mount `"  - [ ] indented\n-\t[x] before\n- [X]\tafter"` and assert three
-checkbox widgets are produced.
+Use this table to cover one through four spaces after a list marker, a tab after
+the marker, up to three leading spaces, a four-space nested item under a parent
+list, and a task inside a blockquote:
+
+```ts
+it.each([
+  ["one separator space", "- [ ] one"],
+  ["two separator spaces", "-  [ ] two"],
+  ["three separator spaces", "-   [ ] three"],
+  ["four separator spaces", "-    [ ] four"],
+  ["tab separator", "-\t[ ] tab"],
+  ["three leading spaces", "   - [ ] leading"],
+  ["nested task", "- parent\n    - [ ] nested"],
+  ["blockquote task", "> - [ ] quoted"],
+])("renders %s", (_name, doc) => {
+  const view = mountEditor(doc);
+  expect(view.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(1);
+  expect(view.state.doc.toString()).toBe(doc);
+});
+```
 
 - [ ] **Step 3: Specify strict rejection and cursor behavior**
 
-Assert that `"    - [ ] code\n\t- [x] tab-code\n* [  ] invalid\n*[ ] invalid"`
-produces no checkbox widget. Then mount `"- [ ] task"` with the cursor inside
-the marker, assert no widget, dispatch the cursor to the end of the line, and
-assert one unchecked widget.
+Assert that code indentation, excess post-list indentation, and invalid task
+markers produce no checkbox widget:
+
+```ts
+const invalid = [
+  "    - [ ] code",
+  "\t- [x] tab-code",
+  "-     [ ] code-after-marker",
+  "* [  ] invalid",
+  "*[ ] invalid",
+].join("\n");
+const invalidView = mountEditor(invalid);
+expect(invalidView.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(0);
+expect(invalidView.state.doc.toString()).toBe(invalid);
+```
+
+Then mount `"- [ ] task"` with the cursor inside the marker, assert no widget,
+dispatch the cursor to the end of the line, and assert one unchecked widget:
+
+```ts
+const task = "- [ ] task";
+const cursorView = mountEditor(task, 2);
+expect(cursorView.dom.querySelector(".cm-checkbox-widget")).toBeNull();
+cursorView.dispatch({ selection: { anchor: task.length } });
+expect(cursorView.dom.querySelector(".cm-checkbox-widget")?.textContent).toBe("☐");
+expect(cursorView.state.doc.toString()).toBe(task);
+```
+
+Verify inline formatting after an asterisk task marker:
+
+```ts
+const formatted = "* [ ] task *emphasis*\n* [ ] **bold**";
+const formattedView = mountEditor(formatted);
+expect(formattedView.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(2);
+expect(formattedView.dom.querySelector(".cm-rendered-italic")?.textContent)
+  .toBe("emphasis");
+expect(formattedView.dom.querySelector(".cm-rendered-bold")?.textContent)
+  .toBe("bold");
+expect(formattedView.dom.textContent).not.toContain("*emphasis*");
+expect(formattedView.dom.textContent).not.toContain("**bold**");
+expect(formattedView.state.doc.toString()).toBe(formatted);
+```
 
 - [ ] **Step 4: Run the focused test and verify RED**
 
@@ -93,7 +159,8 @@ npm test -- tests/integration/livePreviewTasks.test.ts
 ```
 
 Expected: FAIL because the current regex misses valid asterisk, plus, ordered,
-and uppercase-X items and incorrectly renders indented code.
+and uppercase-X items, incorrectly renders indented code, and cannot preserve
+asterisk-task inline formatting.
 
 - [ ] **Step 5: Commit the verified regression test**
 
@@ -175,12 +242,15 @@ if (task) {
       ),
     );
   }
-  decorateInline(text, lineFrom, decorations, cursorPos);
+  const contentOffset = task.to - lineFrom;
+  decorateInline(text.slice(contentOffset), task.to, decorations, cursorPos);
   return;
 }
 ```
 
-Do not add a fallback checkbox regex and do not rewrite invalid Markdown.
+Do not add a fallback checkbox regex and do not rewrite invalid Markdown. At
+this stage, retain the existing plugin update conditions; parser-only progress
+is added through a separate red/green cycle below.
 
 - [ ] **Step 4: Run focused and full verification**
 
@@ -202,7 +272,91 @@ git add src/lib/livePreview.ts
 git commit -m "fix: render tasks from GFM syntax tree"
 ```
 
-### Task 3: Review, document, integrate, and release
+### Task 3: Refresh decorations after parser-only progress
+
+**Files:**
+- Modify: `tests/integration/livePreviewTasks.test.ts`
+- Modify: `src/lib/livePreview.ts`
+
+- [ ] **Step 1: Add a long-document parser-progress regression test**
+
+Import `forceParsing` from `@codemirror/language`. Add a helper that detects an
+exact decoration range so the ordinary two-character bullet replacement cannot
+be mistaken for the longer checkbox replacement:
+
+```ts
+function hasDecoration(view: EditorView, from: number, to: number): boolean {
+  const plugin = view.plugin(livePreviewPlugin);
+  if (!plugin) return false;
+
+  let found = false;
+  plugin.decorations.between(from, to, (rangeFrom, rangeTo) => {
+    if (rangeFrom === from && rangeTo === to) found = true;
+  });
+  return found;
+}
+```
+
+Create a document whose task is beyond the initial parser window, mount it with
+the selection at the beginning, assert the syntax tree has not yet produced the
+tail decoration, force parsing to `doc.length`, and assert the task decoration
+appears without any document, selection, or viewport change:
+
+```ts
+const doc = `${"plain\n".repeat(10_000)}- [ ] tail`;
+const taskFrom = doc.lastIndexOf("- [ ]");
+const taskTo = taskFrom + "- [ ] ".length;
+const view = mountEditor(doc, 0);
+
+expect(hasDecoration(view, taskFrom, taskTo)).toBe(false);
+expect(forceParsing(view, doc.length, 1_000)).toBe(true);
+expect(hasDecoration(view, taskFrom, taskTo)).toBe(true);
+expect(view.state.doc.toString()).toBe(doc);
+```
+
+- [ ] **Step 2: Run the focused test and verify RED**
+
+Run:
+
+```bash
+npm test -- tests/integration/livePreviewTasks.test.ts
+```
+
+Expected: the new long-document assertion fails because the syntax-tree-only
+update does not satisfy any existing plugin rebuild condition.
+
+- [ ] **Step 3: Rebuild on syntax-tree identity changes**
+
+Extend the plugin's update condition:
+
+```ts
+update.docChanged ||
+update.selectionSet ||
+update.viewportChanged ||
+syntaxTree(update.startState) !== syntaxTree(update.state)
+```
+
+- [ ] **Step 4: Run focused and full verification**
+
+Run:
+
+```bash
+npm test -- tests/integration/livePreviewTasks.test.ts
+npm test
+npm run build
+```
+
+Expected: the parser-progress regression, complete integration file, full test
+suite, and production build all pass.
+
+- [ ] **Step 5: Commit the lifecycle fix**
+
+```bash
+git add tests/integration/livePreviewTasks.test.ts src/lib/livePreview.ts
+git commit -m "fix: refresh preview after Markdown parsing"
+```
+
+### Task 4: Review, document, integrate, and release
 
 **Files:**
 - Create: `docs/changelog/17-strict-gfm-task-list-rendering.md`

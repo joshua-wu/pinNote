@@ -46,7 +46,9 @@ marker text to choose checked state.
 The collected task range is passed into the existing line decorator. The
 line-level checkbox regular expression is removed, making the GFM grammar the
 single authority for whether a checkbox exists. Other line decorators remain
-unchanged.
+unchanged. Inline decoration starts after the replaced task prefix rather than
+at the start of the source line. This prevents an asterisk list marker from
+being mistaken for the opening delimiter of later emphasis.
 
 ### Cursor behavior
 
@@ -57,10 +59,12 @@ causes the checkbox widget to replace it again.
 
 ### Parsing lifecycle
 
-The plugin already rebuilds decorations for document, selection, and viewport
-changes. CodeMirror incrementally advances the syntax tree around the viewport;
-the same rebuild triggers allow newly parsed task nodes to become widgets
-without a second parser or stored state.
+CodeMirror may advance its incremental parser without changing the document,
+selection, or viewport. The plugin must therefore also rebuild when
+`syntaxTree(update.startState)` and `syntaxTree(update.state)` have different
+tree identities. This syntax-tree-only update path ensures a task becomes a
+widget when background or forced parsing reaches it. No second parser or
+parallel parse state is introduced.
 
 ## Test Boundary
 
@@ -72,16 +76,21 @@ A jsdom integration test will mount a real `EditorView` with
 3. legal indentation and tab separators.
 4. cursor-inside raw markup and cursor-outside widget rendering.
 5. indented code and invalid `* [  ]` / `*[ ]` remaining non-checkbox text.
+6. inline emphasis and bold following an asterisk task marker.
+7. a task near the end of a long document appearing after parser-only progress.
+8. the editor document remaining byte-for-byte identical after decoration.
 
 The regression test must fail against the existing regex implementation before
 production code changes, then pass after the parser-backed implementation.
 
 ## Risks and Mitigations
 
-- **Incomplete incremental parse:** rebuilding on viewport changes lets the
-  parser-backed decorations follow CodeMirror's normal parsing lifecycle.
+- **Incomplete incremental parse:** rebuild on syntax-tree identity changes and
+  force parser progress in a long-document regression test.
 - **Incorrect replacement bounds:** tests cover one- and multi-character list
-  markers plus both space and tab separators.
+  markers, one through four legal spaces, tab separators, and nested lists.
+- **List marker consumed as emphasis:** run inline decoration only on the task
+  content slice that begins after the replacement prefix.
 - **Broader Live Preview regression:** the full Vitest suite and production
   TypeScript/Vite build run before merge, then again on merged `master`.
 
