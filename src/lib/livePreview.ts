@@ -375,7 +375,8 @@ export const livePreviewPlugin = ViewPlugin.fromClass(
       if (
         update.docChanged ||
         update.selectionSet ||
-        update.viewportChanged
+        update.viewportChanged ||
+        syntaxTree(update.startState) !== syntaxTree(update.state)
       ) {
         this.decorations = buildDecorations(update.view);
       }

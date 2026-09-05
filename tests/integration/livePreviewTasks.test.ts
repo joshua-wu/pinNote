@@ -1,4 +1,5 @@
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+import { forceParsing } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
@@ -28,6 +29,18 @@ function mountEditor(doc: string, anchor = doc.length): EditorView {
   views.push(view);
   expect(view.state.doc.toString()).toBe(doc);
   return view;
+}
+
+function hasDecoration(view: EditorView, from: number, to: number): boolean {
+  let found = false;
+  view.plugin(livePreviewPlugin)?.decorations.between(
+    from,
+    to,
+    (decorationFrom, decorationTo) => {
+      if (decorationFrom === from && decorationTo === to) found = true;
+    },
+  );
+  return found;
 }
 
 describe("strict GFM task-list rendering", () => {
@@ -139,6 +152,18 @@ describe("strict GFM task-list rendering", () => {
     );
     expect(view.dom.textContent).not.toContain("*emphasis*");
     expect(view.dom.textContent).not.toContain("**bold**");
+    expect(view.state.doc.toString()).toBe(doc);
+  });
+
+  it("refreshes task decorations after parsing reaches the end of a long document", () => {
+    const doc = `${"plain\n".repeat(10_000)}- [ ] tail`;
+    const taskFrom = doc.lastIndexOf("- [ ]");
+    const taskTo = taskFrom + "- [ ] ".length;
+    const view = mountEditor(doc, 0);
+
+    expect(hasDecoration(view, taskFrom, taskTo)).toBe(false);
+    expect(forceParsing(view, doc.length, 1_000)).toBe(true);
+    expect(hasDecoration(view, taskFrom, taskTo)).toBe(true);
     expect(view.state.doc.toString()).toBe(doc);
   });
 });
