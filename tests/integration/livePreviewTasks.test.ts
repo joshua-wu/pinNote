@@ -69,6 +69,34 @@ describe("strict GFM task-list rendering", () => {
     expect(view.state.doc.toString()).toBe(doc);
   });
 
+  it("renders parser-approved multiline tasks without replacing line breaks", () => {
+    const doc = "-\n\n  [ ] one";
+    const view = mountEditor(doc);
+
+    expect(view.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(1);
+    expect(view.state.doc.toString()).toBe(doc);
+    expect(view.state.doc.lines).toBe(3);
+  });
+
+  it("preserves blockquote rendering around quoted tasks", () => {
+    const doc = "> - [ ] quoted";
+    const view = mountEditor(doc);
+
+    expect(view.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(1);
+    expect(view.dom.querySelector(".cm-rendered-blockquote")).not.toBeNull();
+    expect(view.contentDOM.textContent).not.toContain("> ");
+    expect(view.state.doc.toString()).toBe(doc);
+  });
+
+  it("preserves an outer bullet around a same-line nested task", () => {
+    const doc = "- - [ ] nested";
+    const view = mountEditor(doc);
+
+    expect(view.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(1);
+    expect(view.dom.querySelectorAll(".cm-bullet-widget")).toHaveLength(1);
+    expect(view.state.doc.toString()).toBe(doc);
+  });
+
   it("rejects code indentation, excess spacing, and invalid task markers", () => {
     const doc = [
       "    - [ ] code",

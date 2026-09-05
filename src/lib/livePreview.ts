@@ -88,8 +88,12 @@ function collectTaskDecorations(view: EditorView): Map<number, TaskDecoration> {
         to++;
       }
 
-      tasks.set(doc.lineAt(ref.from).from, {
-        from: listMark.from,
+      const lineFrom = doc.lineAt(ref.from).from;
+      tasks.set(lineFrom, {
+        from:
+          doc.lineAt(listMark.from).from === lineFrom
+            ? listMark.from
+            : ref.from,
         to,
         checked:
           doc.sliceString(ref.from + 1, ref.from + 2).toLowerCase() === "x",
@@ -161,6 +165,8 @@ function decorateLine(
     return;
   }
 
+  let inlineText = text;
+  let inlineFrom = lineFrom;
   if (task) {
     if (!cursorWithin(cursorPos, task.from, task.to)) {
       decorations.push(
@@ -170,13 +176,8 @@ function decorateLine(
         )
       );
     }
-    decorateInline(
-      text.slice(task.to - lineFrom),
-      task.to,
-      decorations,
-      cursorPos
-    );
-    return;
+    inlineText = text.slice(task.to - lineFrom);
+    inlineFrom = task.to;
   }
 
   // Unordered list: `- ` or `* `
@@ -185,7 +186,10 @@ function decorateLine(
     const indent = listMatch[1]?.length || 0;
     const bulletStart = lineFrom + indent;
     const bulletEnd = bulletStart + 2;
-    if (!cursorWithin(cursorPos, bulletStart, bulletEnd)) {
+    if (
+      bulletStart !== task?.from &&
+      !cursorWithin(cursorPos, bulletStart, bulletEnd)
+    ) {
       decorations.push(
         Decoration.replace({ widget: new BulletWidget() }).range(
           bulletStart,
@@ -209,10 +213,13 @@ function decorateLine(
         lineEnd
       )
     );
+    if (task) {
+      decorateInline(inlineText, inlineFrom, decorations, cursorPos);
+    }
     return;
   }
 
-  decorateInline(text, lineFrom, decorations, cursorPos);
+  decorateInline(inlineText, inlineFrom, decorations, cursorPos);
 }
 
 function decorateInline(
