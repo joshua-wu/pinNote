@@ -100,7 +100,7 @@ describe("strict GFM task-list rendering", () => {
 
   it("preserves inline emphasis and bold rendering in asterisk tasks", () => {
     const doc = "* [ ] task *emphasis*\n* [ ] **bold**";
-    const view = mountEditor(doc);
+    const view = mountEditor(doc, 7);
 
     expect(view.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(2);
     expect(
