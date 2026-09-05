@@ -28,10 +28,10 @@
 - [ ] **Step 1: Create a real-editor test helper**
 
 Create the test file with imports for `markdown`, `markdownLanguage`,
-`EditorState`, `EditorView`, `afterEach`, `describe`, `expect`, and `it`. Track
-created views and hosts, and construct each editor with the cursor outside task
-markup. Keep the original document so every behavior test can prove decoration
-does not rewrite Markdown:
+`EditorState`, `EditorView`, `livePreviewPlugin`, `afterEach`, `describe`,
+`expect`, and `it`. Track created views and hosts, and construct each editor
+with the cursor outside task markup. Keep the original document so every
+behavior test can prove decoration does not rewrite Markdown:
 
 ```ts
 const views: EditorView[] = [];
