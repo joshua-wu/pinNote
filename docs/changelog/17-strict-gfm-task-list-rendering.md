@@ -183,8 +183,19 @@ appears after that parser-only update.
   `50830` started at **2026-09-06 08:36:48 +0800** from the exact executable:
   `/Users/wujian/data/project/pinNote/src-tauri/target/release/bundle/macos/pinNote.app/Contents/MacOS/pinnote`.
 
-Remote push is still pending. This entry records only the verified local merge,
-package, and restart; it does not claim that remote state has been updated.
+### Remote publication
+
+- `git push origin master` advanced `origin/master` from `d8946f1` to
+  `16ff401`.
+- `git rev-parse master origin/master` returned
+  `16ff401d392649d6e1610ad4de95cda60fe19776` for both refs, and
+  `git ls-remote origin refs/heads/master` returned the same full SHA.
+- Local `master` was clean relative to `origin/master` except for the preserved
+  pre-existing untracked `.claude/` directory.
+
+This documentation-only follow-up was created after that remote verification,
+so it is not claimed as part of `16ff401`. It will be included in the final
+sync.
 
 ## Files Changed
 
