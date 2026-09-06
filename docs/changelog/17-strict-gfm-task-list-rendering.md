@@ -33,6 +33,13 @@ The editor already installs CodeMirror's `markdownLanguage`, whose parser emits
 `ListMark`, `Task`, and `TaskMarker` nodes. Maintaining a second, narrower regex
 made Live Preview disagree with the parser that owns the document grammar.
 
+A final review found a second authority mismatch. `buildDecorations()` still
+used a manual `/^```/` line check to toggle `inCodeBlock`. That heuristic could
+veto a real parser `TaskMarker` after an invalid fence-like opener such as
+```` ``` foo` ````, or after a four-backtick fence containing a line of triple
+backticks. In both cases, the GFM parser recognized the later task, but the
+manual tracker incorrectly treated its line as fenced code and skipped it.
+
 ## Approved Strict GFM Contract
 
 Live Preview renders the parser-approved forms, including:
@@ -55,6 +62,10 @@ When the cursor touches the task prefix, Live Preview reveals the original
 Markdown for editing. Moving the cursor outside that range restores the
 checkbox widget.
 
+Parser-recognized tasks also render after invalid fence-like text and after a
+closed four-backtick fence. Task-like text inside a real fenced code block
+remains raw and produces no checkbox widget.
+
 ## Implementation
 
 ### Parser-owned task extraction
@@ -64,6 +75,16 @@ checkbox widget.
 `ListMark`. It derives the checked state from the parser-owned marker text and
 extends the replacement end over the required following spaces or tabs. The
 line regex no longer decides whether text is a task.
+
+### Parser authority over fence heuristics
+
+`buildDecorations()` now looks up the parser-collected task before applying its
+legacy `inCodeBlock` shortcut. A real `TaskMarker` bypasses that heuristic skip
+and reaches `decorateLine()`, so manual fence-state drift cannot suppress a
+parser-approved task. Text inside a valid fenced code block has no parser task
+entry, so it still follows the code-block path and produces zero checkbox
+widgets. This keeps task recognition parser-owned without broadening the scope
+of the existing code-block styling logic.
 
 ### Safe same-line and later-block ranges
 
@@ -105,6 +126,7 @@ appears after that parser-only update.
 | `652d8ec` | Initial GREEN | Replaced regex-owned recognition with parser-owned `TaskMarker`/`ListMark` extraction; all 12 focused tests passed. |
 | `fbddac6` | Review RED to GREEN | Implementation review exposed a cross-line replacement exception plus lost blockquote and outer-bullet decorations. Three new tests first failed while the original 12 passed, then the range and composition fix made all 15 pass. |
 | `af9071e` | Lifecycle RED to GREEN | Added the parser-only long-document case: 15 of 16 passed before the update trigger, then all 16 passed after rebuilding on syntax-tree identity changes. The focused file remained stable for 20 repeated runs. |
+| `4473721` | Fence authority RED to GREEN | Added three fence regressions. The invalid-opener and four-backtick cases produced the expected 2 RED failures while the valid fenced-code control passed; after parser tasks bypassed the heuristic skip, the focused file passed 19/19, the full suite passed 133/133, and the production build exited 0. |
 
 ## Independent Review Evidence
 
@@ -117,11 +139,16 @@ appears after that parser-only update.
   container decorations. The TDD fix in `fbddac6` passed re-review.
 - Lifecycle specification and code-quality reviews passed after `af9071e`,
   including the 20-repeat focused stability run.
+- The initial final code review found an Important semantic mismatch between
+  parser-owned task recognition and the manual fence tracker. Commit `4473721`
+  resolved it with the three focused regressions.
+- The fence test specification review passed, followed by a passing cumulative
+  final re-review of the complete feature range.
 
 ## Current Verification
 
-- Focused integration test: **16/16 passed**.
-- Full frontend suite: **130/130 tests passed across 16 test files**.
+- Focused integration test: **19/19 passed**.
+- Full frontend suite: **133/133 tests passed across 16 test files**.
 - `npm run build`: exited 0 after transforming **187 modules**.
 - Vite emitted only the existing chunk-size warning; it introduced no new
   build failure.
@@ -142,9 +169,10 @@ entry does not claim that any of those steps has completed.
 ## Rollback
 
 No note data or application configuration was migrated. Before integration,
-revert `af9071e`, `fbddac6`, `652d8ec`, `a6f059c`, and `256290d` in reverse
-chronological order, together with the associated plan, specification, and
-changelog commits. After integration, revert the feature merge commit so code,
-tests, and documentation roll back together, then rebuild and restart the
-previous application bundle. Rollback restores the narrow regex behavior and
-its original rendering defects, but stored Markdown needs no conversion.
+revert `4473721`, `af9071e`, `fbddac6`, `652d8ec`, `a6f059c`, and `256290d` in
+reverse chronological order, together with the associated plan,
+specification, and changelog commits. After integration, revert the feature
+merge commit so code, tests, and documentation roll back together, then rebuild
+and restart the previous application bundle. Rollback restores the narrow
+regex behavior and its original rendering defects, but stored Markdown needs
+no conversion.
