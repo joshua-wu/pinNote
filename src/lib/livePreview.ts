@@ -7,7 +7,14 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import { Range, RangeSet } from "@codemirror/state";
+import { syntaxTree } from "@codemirror/language";
 import katex from "katex";
+
+interface TaskDecoration {
+  from: number;
+  to: number;
+  checked: boolean;
+}
 
 class MathWidget extends WidgetType {
   constructor(private latex: string, private displayMode: boolean) {
@@ -62,15 +69,52 @@ function cursorWithin(cursorPos: number, from: number, to: number): boolean {
   return cursorPos >= from && cursorPos <= to;
 }
 
+function collectTaskDecorations(view: EditorView): Map<number, TaskDecoration> {
+  const tasks = new Map<number, TaskDecoration>();
+  const doc = view.state.doc;
+
+  syntaxTree(view.state).iterate({
+    enter(ref) {
+      if (ref.name !== "TaskMarker") return;
+
+      const task = ref.node.parent;
+      const listItem = task?.name === "Task" ? task.parent : null;
+      const listMark =
+        listItem?.name === "ListItem" ? listItem.getChild("ListMark") : null;
+      if (!listMark) return;
+
+      let to = ref.to;
+      while (to < doc.length && /[ \t]/.test(doc.sliceString(to, to + 1))) {
+        to++;
+      }
+
+      const lineFrom = doc.lineAt(ref.from).from;
+      tasks.set(lineFrom, {
+        from:
+          doc.lineAt(listMark.from).from === lineFrom
+            ? listMark.from
+            : ref.from,
+        to,
+        checked:
+          doc.sliceString(ref.from + 1, ref.from + 2).toLowerCase() === "x",
+      });
+    },
+  });
+
+  return tasks;
+}
+
 function buildDecorations(view: EditorView): DecorationSet {
   const decorations: Range<Decoration>[] = [];
   const cursorPos = view.state.selection.main.head;
   let inCodeBlock = false;
 
   const doc = view.state.doc;
+  const tasks = collectTaskDecorations(view);
   for (let i = 1; i <= doc.lines; i++) {
     const line = doc.line(i);
     const text = line.text;
+    const task = tasks.get(line.from);
 
     if (/^```/.test(text)) {
       if (!inCodeBlock) {
@@ -83,12 +127,12 @@ function buildDecorations(view: EditorView): DecorationSet {
       continue;
     }
 
-    if (inCodeBlock) {
+    if (inCodeBlock && !task) {
       decorations.push(codeBlockLine.range(line.from));
       continue;
     }
 
-    decorateLine(text, line.from, decorations, cursorPos);
+    decorateLine(text, line.from, decorations, cursorPos, task);
   }
 
   return RangeSet.of(decorations, true);
@@ -98,7 +142,8 @@ function decorateLine(
   text: string,
   lineFrom: number,
   decorations: Range<Decoration>[],
-  cursorPos: number
+  cursorPos: number,
+  task?: TaskDecoration
 ) {
   const lineEnd = lineFrom + text.length;
 
@@ -121,23 +166,19 @@ function decorateLine(
     return;
   }
 
-  // Checkbox: `- [x] ` or `- [ ] `
-  const checkboxMatch = text.match(/^(\s*)-\s\[([ x])\]\s/);
-  if (checkboxMatch) {
-    const checked = checkboxMatch[2] === "x";
-    const indent = checkboxMatch[1]?.length || 0;
-    const markerStart = lineFrom + indent;
-    const markerEnd = lineFrom + checkboxMatch[0].length;
-    if (!cursorWithin(cursorPos, markerStart, markerEnd)) {
+  let inlineText = text;
+  let inlineFrom = lineFrom;
+  if (task) {
+    if (!cursorWithin(cursorPos, task.from, task.to)) {
       decorations.push(
-        Decoration.replace({ widget: new CheckboxWidget(checked) }).range(
-          markerStart,
-          markerEnd
+        Decoration.replace({ widget: new CheckboxWidget(task.checked) }).range(
+          task.from,
+          task.to
         )
       );
     }
-    decorateInline(text, lineFrom, decorations, cursorPos);
-    return;
+    inlineText = text.slice(task.to - lineFrom);
+    inlineFrom = task.to;
   }
 
   // Unordered list: `- ` or `* `
@@ -146,7 +187,10 @@ function decorateLine(
     const indent = listMatch[1]?.length || 0;
     const bulletStart = lineFrom + indent;
     const bulletEnd = bulletStart + 2;
-    if (!cursorWithin(cursorPos, bulletStart, bulletEnd)) {
+    if (
+      bulletStart !== task?.from &&
+      !cursorWithin(cursorPos, bulletStart, bulletEnd)
+    ) {
       decorations.push(
         Decoration.replace({ widget: new BulletWidget() }).range(
           bulletStart,
@@ -170,10 +214,13 @@ function decorateLine(
         lineEnd
       )
     );
+    if (task) {
+      decorateInline(inlineText, inlineFrom, decorations, cursorPos);
+    }
     return;
   }
 
-  decorateInline(text, lineFrom, decorations, cursorPos);
+  decorateInline(inlineText, inlineFrom, decorations, cursorPos);
 }
 
 function decorateInline(
@@ -329,7 +376,8 @@ export const livePreviewPlugin = ViewPlugin.fromClass(
       if (
         update.docChanged ||
         update.selectionSet ||
-        update.viewportChanged
+        update.viewportChanged ||
+        syntaxTree(update.startState) !== syntaxTree(update.state)
       ) {
         this.decorations = buildDecorations(update.view);
       }
