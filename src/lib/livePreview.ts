@@ -114,6 +114,7 @@ function buildDecorations(view: EditorView): DecorationSet {
   for (let i = 1; i <= doc.lines; i++) {
     const line = doc.line(i);
     const text = line.text;
+    const task = tasks.get(line.from);
 
     if (/^```/.test(text)) {
       if (!inCodeBlock) {
@@ -126,12 +127,12 @@ function buildDecorations(view: EditorView): DecorationSet {
       continue;
     }
 
-    if (inCodeBlock) {
+    if (inCodeBlock && !task) {
       decorations.push(codeBlockLine.range(line.from));
       continue;
     }
 
-    decorateLine(text, line.from, decorations, cursorPos, tasks.get(line.from));
+    decorateLine(text, line.from, decorations, cursorPos, task);
   }
 
   return RangeSet.of(decorations, true);

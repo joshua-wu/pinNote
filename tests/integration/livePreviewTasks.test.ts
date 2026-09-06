@@ -124,6 +124,30 @@ describe("strict GFM task-list rendering", () => {
     expect(view.state.doc.toString()).toBe(doc);
   });
 
+  it("renders a parsed task after an invalid fence-like opener", () => {
+    const doc = "``` foo`\n- [ ] task";
+    const view = mountEditor(doc);
+
+    expect(view.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(1);
+    expect(view.state.doc.toString()).toBe(doc);
+  });
+
+  it("renders a parsed task after a four-backtick fence closes", () => {
+    const doc = ["````", "```", "````", "- [ ] after"].join("\n");
+    const view = mountEditor(doc);
+
+    expect(view.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(1);
+    expect(view.state.doc.toString()).toBe(doc);
+  });
+
+  it("does not render task-like text inside a valid fenced code block", () => {
+    const doc = ["```", "- [ ] code", "```"].join("\n");
+    const view = mountEditor(doc);
+
+    expect(view.dom.querySelectorAll(".cm-checkbox-widget")).toHaveLength(0);
+    expect(view.state.doc.toString()).toBe(doc);
+  });
+
   it("reveals task source at the cursor and restores the widget afterward", () => {
     const doc = "- [ ] task";
     const view = mountEditor(doc, 2);
