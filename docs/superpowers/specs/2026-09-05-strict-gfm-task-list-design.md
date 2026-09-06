@@ -23,8 +23,9 @@ list item and is followed by a space or tab.
 - Render `[ ]` unchecked and both `[x]` and `[X]` checked.
 - Preserve the existing editing behavior: reveal raw markup while the cursor is
   within the list/task marker range.
-- Keep invalid task-like text and indented code as source text.
-- Preserve the note's stored Markdown byte-for-byte.
+- Ensure invalid task-like text and indented code produce no checkbox widget
+  while preserving stored Markdown byte-for-byte; existing non-task Live
+  Preview decorations may still apply.
 
 ## Non-Goals
 

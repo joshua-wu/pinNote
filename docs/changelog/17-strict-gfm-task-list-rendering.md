@@ -8,8 +8,9 @@
 Live Preview now renders task-list checkboxes only when CodeMirror's configured
 GitHub Flavored Markdown (GFM) parser recognizes a task item. Valid unordered,
 ordered, nested, quoted, and parser-approved multiline tasks render as checkbox
-widgets without changing the stored Markdown. Invalid task-like text and
-indented code remain raw source.
+widgets. Invalid task-like text and indented code produce no checkbox widget,
+and the stored Markdown remains byte-for-byte unchanged. Existing non-task
+Live Preview decorations may still apply.
 
 ## User Symptom
 
@@ -53,10 +54,10 @@ Live Preview renders the parser-approved forms, including:
   a later block of its list item.
 
 The contract remains strict. Invalid spellings such as `* [  ]` and `*[ ]`,
-five-space post-marker indentation, and four-space- or tab-indented code remain
-raw source. Live Preview never normalizes or rewrites those forms. All checkbox
-rendering is decoration-only, and the editor document remains byte-for-byte
-unchanged.
+five-space post-marker indentation, and four-space- or tab-indented code produce
+no checkbox widget. Live Preview never normalizes or rewrites those forms, and
+the editor document remains byte-for-byte unchanged. Existing non-task
+decorations, such as ordinary bullet rendering, may still apply.
 
 When the cursor touches the task prefix, Live Preview reveals the original
 Markdown for editing. Moving the cursor outside that range restores the
@@ -64,7 +65,8 @@ checkbox widget.
 
 Parser-recognized tasks also render after invalid fence-like text and after a
 closed four-backtick fence. Task-like text inside a real fenced code block
-remains raw and produces no checkbox widget.
+produces no checkbox widget and does not change the stored Markdown; existing
+code-block decoration may still apply.
 
 ## Implementation
 
@@ -83,8 +85,9 @@ legacy `inCodeBlock` shortcut. A real `TaskMarker` bypasses that heuristic skip
 and reaches `decorateLine()`, so manual fence-state drift cannot suppress a
 parser-approved task. Text inside a valid fenced code block has no parser task
 entry, so it still follows the code-block path and produces zero checkbox
-widgets. This keeps task recognition parser-owned without broadening the scope
-of the existing code-block styling logic.
+widgets while retaining the existing code-block line decoration. This keeps
+checkbox recognition parser-owned without implying that other Live Preview
+decoration is disabled.
 
 ### Safe same-line and later-block ranges
 
