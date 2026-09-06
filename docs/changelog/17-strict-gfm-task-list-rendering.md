@@ -147,17 +147,44 @@ appears after that parser-only update.
 - The fence test specification review passed, followed by a passing cumulative
   final re-review of the complete feature range.
 
-## Current Verification
+## Rollout Verification
+
+### Feature branch
 
 - Focused integration test: **19/19 passed**.
-- Full frontend suite: **133/133 tests passed across 16 test files**.
-- `npm run build`: exited 0 after transforming **187 modules**.
-- Vite emitted only the existing chunk-size warning; it introduced no new
-  build failure.
+- Canonical `npm test`: **133/133 tests passed across 16 test files**.
+- `npm run build`: exited 0 after transforming **187 modules**. Vite emitted
+  only the existing chunk-size warning.
+- The Cargo test command and doc-test phase both exited 0 using the
+  CommandLineTools SDK. Cargo reported 0 Rust test cases, so this records the
+  successful command result rather than claiming a Rust test count.
 
-Rust tests, the Tauri release build, merge to `master`, application restart,
-and remote push are pending. Their results will be appended after rollout; this
-entry does not claim that any of those steps has completed.
+### Local `master`
+
+- Merged the feature into local `master` as `f0c4c26`
+  (`merge: fix strict GFM task rendering`).
+- `npm test`: **210/210 tests passed across 26 test files**. This comprises the
+  canonical 133 tests in 16 files plus 77 tests in 10 files discovered under
+  pre-existing untracked `.claude/worktrees`; every discovered test passed.
+- `npm run build`: exited 0 after transforming **187 modules**, with only the
+  existing chunk-size warning.
+- The merged-source Cargo test command and doc-test phase both exited 0 using
+  the CommandLineTools SDK. As on the feature branch, this is command-success
+  evidence and does not claim a nonzero Rust test count.
+
+### Tauri bundle and application restart
+
+- The Tauri packaging command exited 0 and produced
+  `/Users/wujian/data/project/pinNote/src-tauri/target/release/bundle/macos/pinNote.app`.
+- The bundled executable has modification time
+  **2026-09-06 08:35:54 +0800**, size **10,705,728 bytes**, and SHA-256
+  `fe3c5f49cffc7d37415cb135e97e84e0848fb9db4e334d0d0846e15eb58f5f4b`.
+- The previous repository-bundle process, PID `99161`, was terminated. PID
+  `50830` started at **2026-09-06 08:36:48 +0800** from the exact executable:
+  `/Users/wujian/data/project/pinNote/src-tauri/target/release/bundle/macos/pinNote.app/Contents/MacOS/pinnote`.
+
+Remote push is still pending. This entry records only the verified local merge,
+package, and restart; it does not claim that remote state has been updated.
 
 ## Files Changed
 
