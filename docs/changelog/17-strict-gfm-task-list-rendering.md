@@ -84,10 +84,9 @@ line regex no longer decides whether text is a task.
 legacy `inCodeBlock` shortcut. A real `TaskMarker` bypasses that heuristic skip
 and reaches `decorateLine()`, so manual fence-state drift cannot suppress a
 parser-approved task. Text inside a valid fenced code block has no parser task
-entry, so it still follows the code-block path and produces zero checkbox
-widgets while retaining the existing code-block line decoration. This keeps
-checkbox recognition parser-owned without implying that other Live Preview
-decoration is disabled.
+entry, so this task-specific path emits zero checkbox widgets. Existing
+code-block styling remains governed by the legacy heuristic, which this change
+does not broaden.
 
 ### Safe same-line and later-block ranges
 
